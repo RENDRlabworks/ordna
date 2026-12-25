@@ -16,12 +16,12 @@ struct TagField: View {
             FlowLayout(spacing: 6) {
                 ForEach(tags, id: \.self) { name in
                     Button { tags.removeAll { $0 == name } } label: {
-                        TagPill(name, hex: color(of: name), isRemovable: true).padding(.vertical, 2)
+                        TagPill(name, hex: color(of: name), isRemovable: true).padding(.vertical, 2).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Remove tag \(name)")
                 }
-                TextField("Tags", text: $typed, prompt: Text(tags.isEmpty ? "Add tags" : "Add another").foregroundStyle(Primer.textMuted))
+                TextField("Tags", text: Binding(get: { typed }, set: { accept($0) }), prompt: Text(tags.isEmpty ? "Add tags" : "Add another").foregroundStyle(Primer.textMuted))
                     .focused(focus)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -31,9 +31,6 @@ struct TagField: View {
                         guard !typed.isEmpty else { return }
                         commit(typed)
                         focus.wrappedValue = true
-                    }
-                    .onChange(of: typed) { _, now in
-                        if now.contains(",") { commit(now) }
                     }
                     .accessibilityIdentifier("tag-input")
             }
@@ -52,7 +49,7 @@ struct TagField: View {
                 FlowLayout(spacing: 6) {
                     ForEach(names, id: \.self) { name in
                         Button { commit(name) } label: {
-                            TagPill(name, hex: color(of: name)).padding(.vertical, 4)
+                            TagPill(name, hex: color(of: name)).padding(.vertical, 4).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Add tag \(name)")
@@ -88,12 +85,23 @@ struct TagField: View {
         .accessibilityIdentifier("suggest-\(name)")
     }
 
-    private func commit(_ entry: String) {
-        let names = entry.split(separator: ",").map { piece in
-            choices.first { TagName.key($0.name) == TagName.key(String(piece)) }?.name ?? String(piece)
-        }
-        tags = TagName.unique(tags + names)
+    /// A comma finishes a tag. This happens as the text arrives, so letters typed right after it are kept.
+    private func accept(_ text: String) {
+        let (finished, rest) = TagName.split(text)
+        add(finished)
+        typed = rest
+    }
+
+    private func commit(_ name: String) {
+        add([name])
         typed = ""
+    }
+
+    private func add(_ names: [String]) {
+        guard !names.isEmpty else { return }
+        tags = TagName.unique(tags + names.map { name in
+            choices.first { TagName.key($0.name) == TagName.key(name) }?.name ?? name
+        })
     }
 
     private func isTaken(_ name: String) -> Bool {

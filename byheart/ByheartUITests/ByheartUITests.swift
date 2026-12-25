@@ -75,6 +75,7 @@ final class ByheartUITests: XCTestCase {
         write("optimisme", in: "search-input")
         waitForCount("1 of 8 quotes")
         app.buttons["Clear search"].tap()
+        waitForCount("8 quotes")
         field("search-input").typeText("life seneca")
         waitForCount("2 of 8 quotes")
         app.buttons["chip-life"].tap()
@@ -111,21 +112,22 @@ final class ByheartUITests: XCTestCase {
         waitForCount("8 quotes")
         rows.firstMatch.tap()
         XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
-        swipeFromTheEdge()
+        swipeFromTheEdge(atHeight: app.frame.midY)
         waitForCount("8 quotes")
         XCTAssertTrue(app.buttons["Copy"].waitForNonExistence(timeout: 5))
 
         // There is nothing behind the list, and trying must not leave the app stuck.
-        swipeFromTheEdge()
+        swipeFromTheEdge(atHeight: app.staticTexts["8 quotes"].frame.midY)
         rows.firstMatch.tap()
         XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
         app.swipeUp()
         XCTAssertTrue(app.buttons["Copy"].exists)
     }
 
-    private func swipeFromTheEdge() {
-        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
-        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+    private func swipeFromTheEdge(atHeight y: CGFloat) {
+        let corner = app.coordinate(withNormalizedOffset: .zero)
+        corner.withOffset(CGVector(dx: 2, dy: y))
+            .press(forDuration: 0.05, thenDragTo: corner.withOffset(CGVector(dx: app.frame.width * 0.9, dy: y)))
     }
 
     func testManageTags() {

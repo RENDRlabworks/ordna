@@ -9,6 +9,19 @@ final class TagAndColorTests: XCTestCase {
         XCTAssertEqual(TagName.unique(["Life", "life", " ", "Work", "#LIFE"]), ["Life", "Work"])
     }
 
+    func testCommasFinishTagsAndKeepTheRest() {
+        func check(_ typed: String, _ finished: [String], _ rest: String, line: UInt = #line) {
+            let split = TagName.split(typed)
+            XCTAssertEqual(split.finished, finished, line: line)
+            XCTAssertEqual(split.rest, rest, line: line)
+        }
+        check("work", [], "work")
+        check("work,", ["work"], "")
+        check("simplicity,wal", ["simplicity"], "wal")
+        check("deep work, #life,  sel", ["deep work", "life"], "sel")
+        check(",", [], "")
+    }
+
     func testSuggestionsRankPrefixesFirst() {
         let names = ["wise art", "smart", "art", "Artists", "zen"]
         XCTAssertEqual(TagName.suggestions(for: "AR", from: names, excluding: []), ["art", "Artists", "wise art", "smart"])

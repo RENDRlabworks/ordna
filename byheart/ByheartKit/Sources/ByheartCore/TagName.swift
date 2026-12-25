@@ -19,6 +19,13 @@ public enum TagName {
         return names.map(clean).filter { !$0.isEmpty && seen.insert(key($0)).inserted }
     }
 
+    /// Tags finished with a comma, and whatever is still being typed after the last one.
+    public static func split(_ typed: String) -> (finished: [String], rest: String) {
+        guard let comma = typed.lastIndex(of: ",") else { return ([], typed) }
+        let rest = typed[typed.index(after: comma)...].drop(while: \.isWhitespace)
+        return (unique(typed[..<comma].split(separator: ",").map(String.init)), String(rest))
+    }
+
     /// Existing tags that fit what is being typed: names that start with it, then words that do,
     /// then anywhere inside. `names` is expected most used first and keeps that order within each group.
     public static func suggestions(for typed: String, from names: [String], excluding chosen: [String], limit: Int = 5) -> [String] {

@@ -163,7 +163,7 @@ private struct QuoteBrowser: View {
             Spacer()
             if isFiltered {
                 Button { browsing.clear() } label: {
-                    Text("Clear").font(.geist(13, .medium)).foregroundStyle(Primer.accent).padding(.horizontal, 16).frame(minHeight: 40)
+                    Text("Clear").font(.geist(13, .medium)).foregroundStyle(Primer.accent).padding(.horizontal, 16).frame(minHeight: 40).contentShape(Rectangle())
                 }
                 .padding(.trailing, -16)
             }
@@ -217,7 +217,7 @@ private struct SearchBox: View {
                 .accessibilityIdentifier("search-input")
             if !typed.isEmpty {
                 Button { typed = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Primer.textMuted).frame(width: 44, height: 44)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Primer.textMuted).frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .padding(-12)

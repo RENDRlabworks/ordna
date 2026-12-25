@@ -158,7 +158,7 @@ public struct QuoteForm: View {
             NavigationLink {
                 QuoteReader(quote).navigationTitle("Saved quote").flatBackButton()
             } label: {
-                Text("View saved quote").font(.geist(14, .medium)).foregroundStyle(Primer.accent).frame(minHeight: 32)
+                Text("View saved quote").font(.geist(14, .medium)).foregroundStyle(Primer.accent).frame(minHeight: 32).contentShape(Rectangle())
             }
             .accessibilityIdentifier("view-duplicate")
             Button("Save anyway") { save(evenIfSaved: true) }.buttonStyle(PrimerButtonStyle())
