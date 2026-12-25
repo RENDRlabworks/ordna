@@ -52,9 +52,16 @@ final class ByheartUITests: XCTestCase {
         app.buttons["Add quote"].firstMatch.tap()
         write("simplify simplify", in: "quote-input")
         write("si", in: "tag-input")
+        let suggestion = app.buttons.matching(NSPredicate(format: "label CONTAINS 'simplicity'")).firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 5))
+        sleep(1)
         snap("form-suggestions")
+        XCTAssertLessThan(suggestion.frame.maxY, app.keyboards.firstMatch.frame.minY, "The keyboard covers the suggestions")
+        suggestion.tap()
+        XCTAssertTrue(app.buttons["Remove tag simplicity"].waitForExistence(timeout: 5))
         app.buttons["save"].tap()
         XCTAssertTrue(app.staticTexts["You already saved this quote"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
         snap("duplicate")
         app.buttons["view-duplicate"].tap()
         XCTAssertTrue(app.staticTexts["Simplify, simplify."].waitForExistence(timeout: 5))
@@ -66,16 +73,16 @@ final class ByheartUITests: XCTestCase {
     func testSearchAndTagChips() {
         launch("-demo")
         waitForCount("8 quotes")
-        write("optimisme", in: "search")
+        write("optimisme", in: "search-input")
         waitForCount("1 of 8 quotes")
         app.buttons["Clear search"].tap()
-        field("search").typeText("life seneca")
+        field("search-input").typeText("life seneca")
         waitForCount("2 of 8 quotes")
         app.buttons["chip-life"].tap()
         waitForCount("1 of 8 quotes")
         app.buttons["Clear"].tap()
         waitForCount("8 quotes")
-        write("zzz", in: "search")
+        write("zzz", in: "search-input")
         XCTAssertTrue(app.staticTexts["No quotes match"].waitForExistence(timeout: 5))
         snap("no-matches")
     }
@@ -95,6 +102,17 @@ final class ByheartUITests: XCTestCase {
         snap("confirm")
         app.buttons["confirm"].tap()
         waitForCount("7 quotes")
+    }
+
+    func testSwipeFromTheEdgeGoesBack() {
+        launch("-demo")
+        waitForCount("8 quotes")
+        rows.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        waitForCount("8 quotes")
+        XCTAssertTrue(app.buttons["Copy"].waitForNonExistence(timeout: 5))
     }
 
     func testManageTags() {
@@ -131,7 +149,7 @@ final class ByheartUITests: XCTestCase {
             waitForCount("8 quotes")
             snap("\(name)-1-list")
             app.buttons["chip-stoicism"].tap()
-            write("life", in: "search")
+            write("life", in: "search-input")
             snap("\(name)-2-search")
             app.buttons["Clear"].tap()
             rows.element(boundBy: 0).tap()

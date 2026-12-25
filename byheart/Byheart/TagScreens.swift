@@ -277,8 +277,8 @@ private struct MergeSheet: View {
         guard tags.count > 1 else { return "There is no other tag to merge into yet." }
         let moving = switch count {
         case 0: "No quotes use \u{201C}\(tag.name)\u{201D}."
-        case 1: "The quote tagged \u{201C}\(tag.name)\u{201D} gets the tag you pick."
-        default: "All \(count) quotes tagged \u{201C}\(tag.name)\u{201D} get the tag you pick."
+        case 1: "1 quote tagged \u{201C}\(tag.name)\u{201D} will get the tag you pick."
+        default: "\(count) quotes tagged \u{201C}\(tag.name)\u{201D} will get the tag you pick."
         }
         return "\(moving) \u{201C}\(tag.name)\u{201D} is then deleted."
     }

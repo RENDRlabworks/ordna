@@ -45,9 +45,10 @@ struct QuoteScreen: View {
 
     private func actions(_ quote: Quote) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { buttons(quote) }.labelStyle(CompactLabelStyle())
-            HStack(spacing: 8) { buttons(quote) }.labelStyle(.iconOnly)
+            HStack(spacing: 8) { buttons(quote) }.labelStyle(ActionLabelStyle(showsTitle: true))
+            HStack(spacing: 8) { buttons(quote) }.labelStyle(ActionLabelStyle(showsTitle: false))
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(Primer.canvas)
@@ -79,12 +80,15 @@ struct QuoteScreen: View {
     }
 }
 
-/// Icon over a small title, so four actions fit side by side.
-private struct CompactLabelStyle: LabelStyle {
+/// Icon over a small title, so four actions fit side by side. Large text drops the titles.
+private struct ActionLabelStyle: LabelStyle {
+    @ScaledMetric private var iconHeight = 18
+    let showsTitle: Bool
+
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 4) {
-            configuration.icon.frame(height: 18)
-            configuration.title.font(.geist(12, .medium)).lineLimit(1)
+            configuration.icon.frame(height: iconHeight)
+            if showsTitle { configuration.title.font(.geist(12, .medium)).lineLimit(1) }
         }
     }
 }

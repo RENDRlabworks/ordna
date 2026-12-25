@@ -15,6 +15,7 @@ public struct QuoteForm: View {
 
     @Environment(\.modelContext) private var context
     @FocusState private var focus: Field?
+    @FocusState private var isTagging: Bool
     @State private var draft: QuoteDraft
     @State private var typedTag = ""
     @State private var choices: [TagChoice] = []
@@ -37,14 +38,20 @@ public struct QuoteForm: View {
         NavigationStack {
             ScrollViewReader { scroller in
                 ScrollView {
-                    fields.padding(16)
+                    fields.padding(16).id("form")
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: duplicate) { _, found in
                     guard found != nil else { return }
                     focus = nil
-                    withAnimation(.easeOut(duration: 0.15)) { scroller.scrollTo("notice", anchor: .top) }
+                    isTagging = false
+                    reveal("form", with: scroller)
                 }
+                // Suggestions open under the last field, where the keyboard would cover them.
+                .onChange(of: isTagging) { _, now in
+                    if now { reveal("tags", with: scroller, after: .milliseconds(400)) }
+                }
+                .onChange(of: typedTag) { reveal("tags", with: scroller) }
             }
             .primerScreen()
             .navigationTitle(title)
@@ -68,6 +75,14 @@ public struct QuoteForm: View {
         .onChange(of: draft.text) { duplicate = nil }
     }
 
+    /// Waits a moment first, so the scroll view already knows its new size.
+    private func reveal(_ id: String, with scroller: ScrollViewProxy, after delay: Duration = .milliseconds(50)) {
+        Task {
+            try? await Task.sleep(for: delay)
+            withAnimation(.easeOut(duration: 0.15)) { scroller.scrollTo(id, anchor: .top) }
+        }
+    }
+
     private var title: String {
         if case .edit = mode { "Edit quote" } else { "Add quote" }
     }
@@ -82,7 +97,7 @@ public struct QuoteForm: View {
                 Notice(.danger, symbol: "exclamationmark.octagon") { Text(problem) }
             }
             if let duplicate {
-                duplicateNotice(duplicate).id("notice")
+                duplicateNotice(duplicate)
             }
             labeled("Quote") {
                 input("Quote", $draft.text, .text, prompt: "What did they say?", lines: isShare ? 4...10 : 5...12)
@@ -98,8 +113,9 @@ public struct QuoteForm: View {
                 labeled("Note") { input("Note", $draft.note, .note, prompt: "Why it matters to you", lines: 2...8) }
             }
             labeled("Tags") {
-                TagField(tags: $draft.tags, typed: $typedTag, choices: choices)
+                TagField(tags: $draft.tags, typed: $typedTag, choices: choices, focus: $isTagging)
             }
+            .id("tags")
         }
     }
 
@@ -141,7 +157,7 @@ public struct QuoteForm: View {
             Text("You already saved this quote").font(.geist(14, .semibold))
             Text(TextFold.singleLine(quote.text)).lineLimit(2).foregroundStyle(Primer.textMuted)
             NavigationLink {
-                QuoteReader(quote).navigationTitle("Saved quote")
+                QuoteReader(quote).navigationTitle("Saved quote").flatBackButton()
             } label: {
                 Text("View saved quote").font(.geist(14, .medium)).foregroundStyle(Primer.accent).frame(minHeight: 32)
             }

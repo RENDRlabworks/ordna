@@ -32,12 +32,15 @@ struct RootView: View {
                     }
                 }
                 .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case .quote(let id): QuoteScreen(id: id)
-                    case .tags: TagListScreen()
-                    case .tag(let id): TagScreen(id: id)
-                    case .transfer: TransferScreen()
+                    Group {
+                        switch route {
+                        case .quote(let id): QuoteScreen(id: id)
+                        case .tags: TagListScreen()
+                        case .tag(let id): TagScreen(id: id)
+                        case .transfer: TransferScreen()
+                        }
                     }
+                    .flatBackButton()
                 }
         }
         .tint(Primer.accent)

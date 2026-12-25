@@ -211,7 +211,7 @@ private struct SearchBox: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
-                .accessibilityIdentifier("search")
+                .accessibilityIdentifier("search-input")
             if !typed.isEmpty {
                 Button { typed = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Primer.textMuted).frame(width: 44, height: 44)

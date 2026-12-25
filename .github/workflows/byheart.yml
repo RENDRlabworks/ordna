@@ -42,9 +42,11 @@ jobs:
           set -o pipefail
           xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartUITests \
             -resultBundlePath "$RUNNER_TEMP/ui.xcresult" 2>&1 | tee "$RUNNER_TEMP/out/ui.log" | grep -E "$SHOW"
-      - name: Collect screenshots
+      - name: Collect screenshots and crash reports
         if: always()
-        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ui.xcresult" --output-path "$RUNNER_TEMP/out/shots" || true
+        run: |
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ui.xcresult" --output-path "$RUNNER_TEMP/out/shots" || true
+          find ~/Library/Logs/DiagnosticReports -name "*.ips" -exec cp {} "$RUNNER_TEMP/out/" \; || true
       - uses: actions/upload-artifact@v5
         if: always()
         with:

@@ -6,7 +6,10 @@ struct TagField: View {
     @Binding var tags: [String]
     @Binding var typed: String
     let choices: [TagChoice]
-    @FocusState private var isFocused: Bool
+    /// Owned by the form, which scrolls the suggestions into view and closes the keyboard.
+    let focus: FocusState<Bool>.Binding
+
+    private var isFocused: Bool { focus.wrappedValue }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -19,7 +22,7 @@ struct TagField: View {
                     .accessibilityLabel("Remove tag \(name)")
                 }
                 TextField("Tags", text: $typed, prompt: Text(tags.isEmpty ? "Add tags" : "Add another").foregroundStyle(Primer.textMuted))
-                    .focused($isFocused)
+                    .focused(focus)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.done)
@@ -27,7 +30,7 @@ struct TagField: View {
                     .onSubmit {
                         guard !typed.isEmpty else { return }
                         commit(typed)
-                        isFocused = true
+                        focus.wrappedValue = true
                     }
                     .onChange(of: typed) { _, now in
                         if now.contains(",") { commit(now) }
@@ -36,7 +39,7 @@ struct TagField: View {
             }
             .primerField(isFocused: isFocused)
             .contentShape(Rectangle())
-            .onTapGesture { isFocused = true }
+            .onTapGesture { focus.wrappedValue = true }
 
             suggestions
         }

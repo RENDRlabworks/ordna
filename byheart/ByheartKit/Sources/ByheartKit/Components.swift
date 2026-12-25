@@ -127,6 +127,26 @@ public struct FlatToolbarItem<Content: View>: ToolbarContent {
     }
 }
 
+public extension View {
+    /// Swaps the glass back button of iOS 26 for a plain blue chevron. Older versions already draw one.
+    @ViewBuilder
+    func flatBackButton() -> some View {
+        if #available(iOS 26.0, *) {
+            navigationBarBackButtonHidden().toolbar { FlatToolbarItem(.topBarLeading) { BackButton() } }
+        } else {
+            self
+        }
+    }
+}
+
+private struct BackButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button { dismiss() } label: { Label("Back", systemImage: "chevron.left") }
+    }
+}
+
 public extension SearchQuery {
     /// `text` with a soft yellow background behind every match.
     func highlighted(_ text: String, ink: Color? = nil) -> AttributedString {

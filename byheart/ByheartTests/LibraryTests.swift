@@ -111,7 +111,9 @@ final class LibraryTests: XCTestCase {
         first.exportedAt = Date(timeIntervalSince1970: 0)
         let file = try first.json()
 
-        let fresh = Library(try ByheartStore.open(.inMemory).mainContext)
+        // Kept in a constant: a context does not keep its container alive.
+        let other = try ByheartStore.open(.inMemory)
+        let fresh = Library(other.mainContext)
         XCTAssertEqual(try fresh.restore(Backup(json: file)), .init(added: 52, alreadySaved: 0))
         var second = try fresh.backup()
         second.exportedAt = first.exportedAt
