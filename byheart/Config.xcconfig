@@ -1,0 +1,6 @@
+// The one place to rename the app's identifiers. The App Group, iCloud container and
+// share extension all follow from BYHEART_ID.
+BYHEART_ID = com.rendrlabworks.byheart
+
+// Put your team in Local.xcconfig, which git ignores:  DEVELOPMENT_TEAM = ABCDE12345
+#include? "Local.xcconfig"

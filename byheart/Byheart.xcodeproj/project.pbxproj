@@ -1,0 +1,515 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		8E0FE3E60F1BA44AA86B3E62 /* ByheartKit in Frameworks */ = {isa = PBXBuildFile; productRef = 774034900D9D455C3C0256AE /* ByheartKit */; };
+		EF37C2041D43F2888242E8B5 /* ByheartKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3A9B361239077119CE38AA79 /* ByheartKit */; };
+		6092050385141AE14E2AEFA8 /* ByheartShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7C18DB04DED1BE6F2A0D2470 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ABAD03913E40E027E9034F56 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 03027EBEC235A9EFE7A7012D;
+			remoteInfo = ByheartShare;
+		};
+		F3A16334DF18BBDCE2358F53 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ABAD03913E40E027E9034F56 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D999532ECBD5774B6FEF7921;
+			remoteInfo = Byheart;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		72F23280D6182FF3DBFD28A9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6092050385141AE14E2AEFA8 /* ByheartShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		F1E817985D5DEBBB88F7FC1B /* Byheart.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Byheart.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ByheartShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0141131D3076675060EB8BEE /* ByheartUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ByheartUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3EC47B9B3D56CB47AEE1E3EF /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		7DD601590780B452975C926A /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BD0DBA526E91FD42E11F5246 /* Byheart */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Byheart;
+			sourceTree = "<group>";
+		};
+		02519FCF79037C69FA0D882A /* ByheartShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ByheartShare;
+			sourceTree = "<group>";
+		};
+		14C4BC4BA498479B1AABA98D /* ByheartUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ByheartUITests;
+			sourceTree = "<group>";
+		};
+		AD27F43B0F3CC0BB64E08889 /* Support */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Support;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		72A2B324A373F273B450CA9B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E0FE3E60F1BA44AA86B3E62 /* ByheartKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1478C70F423D74B49933A37 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF37C2041D43F2888242E8B5 /* ByheartKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85AA7A613062144CB3FC5177 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1C2A75E97DD777EFF0D90439 = {
+			isa = PBXGroup;
+			children = (
+				7DD601590780B452975C926A /* README.md */,
+				3EC47B9B3D56CB47AEE1E3EF /* Config.xcconfig */,
+				BD0DBA526E91FD42E11F5246 /* Byheart */,
+				02519FCF79037C69FA0D882A /* ByheartShare */,
+				14C4BC4BA498479B1AABA98D /* ByheartUITests */,
+				AD27F43B0F3CC0BB64E08889 /* Support */,
+				84C01BADC7BE5B76C4ABB2D0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		84C01BADC7BE5B76C4ABB2D0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F1E817985D5DEBBB88F7FC1B /* Byheart.app */,
+				A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */,
+				0141131D3076675060EB8BEE /* ByheartUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D999532ECBD5774B6FEF7921 /* Byheart */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7BFF18B9FB0E06F5E7C33726 /* Build configuration list for PBXNativeTarget "Byheart" */;
+			buildPhases = (
+				C5C0D140A53F8C933A2F739E /* Sources */,
+				72A2B324A373F273B450CA9B /* Frameworks */,
+				9C402046575DE0557BBA6F3A /* Resources */,
+				72F23280D6182FF3DBFD28A9 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BF0E302C5ED09D5CE3B312B8 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BD0DBA526E91FD42E11F5246 /* Byheart */,
+			);
+			name = Byheart;
+			packageProductDependencies = (
+				774034900D9D455C3C0256AE /* ByheartKit */,
+			);
+			productName = Byheart;
+			productReference = F1E817985D5DEBBB88F7FC1B /* Byheart.app */;
+			productType = "com.apple.product-type.application";
+		};
+		03027EBEC235A9EFE7A7012D /* ByheartShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 134A7B7DC2E654D72F03BC62 /* Build configuration list for PBXNativeTarget "ByheartShare" */;
+			buildPhases = (
+				1C9DA09598C88015594BD62C /* Sources */,
+				D1478C70F423D74B49933A37 /* Frameworks */,
+				F824B9F5C359701BBE4FA010 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				02519FCF79037C69FA0D882A /* ByheartShare */,
+			);
+			name = ByheartShare;
+			packageProductDependencies = (
+				3A9B361239077119CE38AA79 /* ByheartKit */,
+			);
+			productName = ByheartShare;
+			productReference = A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B2A848107B68DB030712D518 /* ByheartUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8131C35383827227BE20947E /* Build configuration list for PBXNativeTarget "ByheartUITests" */;
+			buildPhases = (
+				868BB4FB2BB30DB851AA68F7 /* Sources */,
+				85AA7A613062144CB3FC5177 /* Frameworks */,
+				0920921BD091F3D26B9BA6A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7AD75A2FE8003B1C49DF118F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				14C4BC4BA498479B1AABA98D /* ByheartUITests */,
+			);
+			name = ByheartUITests;
+			packageProductDependencies = (
+			);
+			productName = ByheartUITests;
+			productReference = 0141131D3076675060EB8BEE /* ByheartUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		ABAD03913E40E027E9034F56 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					B2A848107B68DB030712D518 = {
+						TestTargetID = D999532ECBD5774B6FEF7921;
+					};
+				};
+			};
+			buildConfigurationList = DDA1894F3BA5D50E90900506 /* Build configuration list for PBXProject "Byheart" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 1C2A75E97DD777EFF0D90439;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				310397032C1531EAE7D751E5 /* XCLocalSwiftPackageReference "ByheartKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 84C01BADC7BE5B76C4ABB2D0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D999532ECBD5774B6FEF7921 /* Byheart */,
+				03027EBEC235A9EFE7A7012D /* ByheartShare */,
+				B2A848107B68DB030712D518 /* ByheartUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9C402046575DE0557BBA6F3A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F824B9F5C359701BBE4FA010 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0920921BD091F3D26B9BA6A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C5C0D140A53F8C933A2F739E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C9DA09598C88015594BD62C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		868BB4FB2BB30DB851AA68F7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BF0E302C5ED09D5CE3B312B8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 03027EBEC235A9EFE7A7012D /* ByheartShare */;
+			targetProxy = 7C18DB04DED1BE6F2A0D2470 /* PBXContainerItemProxy */;
+		};
+		7AD75A2FE8003B1C49DF118F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D999532ECBD5774B6FEF7921 /* Byheart */;
+			targetProxy = F3A16334DF18BBDCE2358F53 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		7B7D3EB028FAE9F3A49ECF11 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3EC47B9B3D56CB47AEE1E3EF /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8656B3824F34ADB4A71CD29B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3EC47B9B3D56CB47AEE1E3EF /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6E635E816FC00C57A37FF8CB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Support/App.entitlements;
+				INFOPLIST_FILE = "Support/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Byheart;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID)";
+			};
+			name = Debug;
+		};
+		FF8C7072FE6752FBA7539F42 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Support/App.entitlements;
+				INFOPLIST_FILE = "Support/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Byheart;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID)";
+			};
+			name = Release;
+		};
+		149F05291C90F86361610CE6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Support/Share.entitlements;
+				INFOPLIST_FILE = "Support/Share-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Byheart;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID).share";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		6D5CEE63AB5B33D8B5EFB8D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Support/Share.entitlements;
+				INFOPLIST_FILE = "Support/Share-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Byheart;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID).share";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		3802D33F1DAD431C0CDEDDF5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID).uitests";
+				TEST_TARGET_NAME = Byheart;
+			};
+			name = Debug;
+		};
+		7D4CC234592DAC9413EC77D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID).uitests";
+				TEST_TARGET_NAME = Byheart;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DDA1894F3BA5D50E90900506 /* Build configuration list for PBXProject "Byheart" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B7D3EB028FAE9F3A49ECF11 /* Debug */,
+				8656B3824F34ADB4A71CD29B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7BFF18B9FB0E06F5E7C33726 /* Build configuration list for PBXNativeTarget "Byheart" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E635E816FC00C57A37FF8CB /* Debug */,
+				FF8C7072FE6752FBA7539F42 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		134A7B7DC2E654D72F03BC62 /* Build configuration list for PBXNativeTarget "ByheartShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				149F05291C90F86361610CE6 /* Debug */,
+				6D5CEE63AB5B33D8B5EFB8D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8131C35383827227BE20947E /* Build configuration list for PBXNativeTarget "ByheartUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3802D33F1DAD431C0CDEDDF5 /* Debug */,
+				7D4CC234592DAC9413EC77D3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		310397032C1531EAE7D751E5 /* XCLocalSwiftPackageReference "ByheartKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ByheartKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		774034900D9D455C3C0256AE /* ByheartKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ByheartKit;
+		};
+		3A9B361239077119CE38AA79 /* ByheartKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ByheartKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+	};
+	rootObject = ABAD03913E40E027E9034F56 /* Project object */;
+}

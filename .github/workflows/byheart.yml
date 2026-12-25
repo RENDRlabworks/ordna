@@ -1,0 +1,54 @@
+name: Byheart
+
+on:
+  push:
+    paths: ["byheart/**", ".github/workflows/byheart.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: byheart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Library
+            only: -only-testing:ByheartCoreTests -only-testing:ByheartKitTests
+          - name: App
+            only: -only-testing:ByheartUITests/ByheartUITests
+          - name: Share from Safari
+            only: -only-testing:ByheartUITests/ShareTests
+    defaults:
+      run:
+        working-directory: byheart
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild test -project Byheart.xcodeproj -scheme Byheart \
+            -destination "platform=iOS Simulator,name=iPhone 17" \
+            -resultBundlePath "$RUNNER_TEMP/result.xcresult" -parallel-testing-enabled NO \
+            CODE_SIGN_IDENTITY=- ${{ matrix.only }} 2>&1 | tee "$RUNNER_TEMP/build.log" \
+            | grep -E "error:|warning: .*swift|Test [Cc]ase|Executed|\*\* TEST|quotes filtered"
+      - name: Collect screenshots
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/out" || true
+          cp "$RUNNER_TEMP/build.log" "$RUNNER_TEMP/out/" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
