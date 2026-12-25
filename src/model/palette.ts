@@ -1,0 +1,31 @@
+export const C = {
+  milk: '#FCF6EC',
+  cream: '#F6E9D8',
+  oat: '#E9D8C1',
+  sand: '#DCC4A5',
+  birch: '#E6C8A2',
+  oak: '#D2A679',
+  walnut: '#9E765D',
+  cocoa: '#785A4E',
+  peach: '#F2B493',
+  blush: '#EFC2BA',
+  rose: '#DE9F9B',
+  clay: '#CE8C6E',
+  butter: '#F3DB9B',
+  honey: '#E8BD72',
+  sage: '#AEC3A2',
+  moss: '#8BA784',
+  mint: '#BBDACA',
+  sky: '#ACC9DC',
+  dusk: '#8EA7C5',
+  lilac: '#C9BDE0',
+  plum: '#9A87B3',
+  ink: '#575064',
+  slate: '#8A8599',
+  leaf: '#8BB283',
+  leafLight: '#A8C898',
+  fern: '#6D9A76',
+} as const
+
+export const WARM = '#FFBF84'
+export const AMBER = '#FFB068'
