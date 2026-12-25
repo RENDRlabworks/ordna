@@ -44,7 +44,7 @@ public struct RGB: Equatable, Sendable {
 }
 
 /// The colours of one label pill, worked out the way github.com does it.
-public struct LabelStyle: Equatable, Sendable {
+public struct LabelColors: Equatable, Sendable {
     public let background: RGB
     public let backgroundOpacity: Double
     public let foreground: RGB

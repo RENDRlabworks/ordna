@@ -157,7 +157,7 @@ public struct TagPill: View {
     }
 
     public var body: some View {
-        let style = LabelStyle(RGB(hex: hex) ?? Self.fallback, dark: scheme == .dark)
+        let style = LabelColors(RGB(hex: hex) ?? Self.fallback, dark: scheme == .dark)
         HStack(spacing: 4) {
             Text(query.highlighted(name, ink: Primer.text)).lineLimit(1)
             if isRemovable {

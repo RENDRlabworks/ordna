@@ -236,7 +236,7 @@ private struct TagChip: View {
 
     var body: some View {
         let color = RGB(hex: tag.hex) ?? RGB(hex: "cfd3d7")!
-        let style = LabelStyle(color, dark: scheme == .dark)
+        let style = LabelColors(color, dark: scheme == .dark)
         HStack(spacing: 6) {
             if !isPicked { Circle().fill(Color(color)).frame(width: 8, height: 8) }
             Text(tag.name).lineLimit(1)

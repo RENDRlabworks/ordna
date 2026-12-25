@@ -44,11 +44,11 @@ final class TagAndColorTests: XCTestCase {
 
     func testLabelInkMatchesGitHub() {
         let white = RGB(red: 1, green: 1, blue: 1), black = RGB(red: 0, green: 0, blue: 0)
-        XCTAssertEqual(LabelStyle(RGB(hex: "d73a4a")!, dark: false).foreground, white)
-        XCTAssertEqual(LabelStyle(RGB(hex: "fbca04")!, dark: false).foreground, black)
-        XCTAssertEqual(LabelStyle(RGB(hex: "a2eeef")!, dark: false).foreground, black)
-        XCTAssertEqual(LabelStyle(RGB(hex: "ffffff")!, dark: false).borderOpacity, 1)
-        XCTAssertEqual(LabelStyle(RGB(hex: "d73a4a")!, dark: false).borderOpacity, 0)
+        XCTAssertEqual(LabelColors(RGB(hex: "d73a4a")!, dark: false).foreground, white)
+        XCTAssertEqual(LabelColors(RGB(hex: "fbca04")!, dark: false).foreground, black)
+        XCTAssertEqual(LabelColors(RGB(hex: "a2eeef")!, dark: false).foreground, black)
+        XCTAssertEqual(LabelColors(RGB(hex: "ffffff")!, dark: false).borderOpacity, 1)
+        XCTAssertEqual(LabelColors(RGB(hex: "d73a4a")!, dark: false).borderOpacity, 0)
     }
 
     func testPillsStayReadable() {
@@ -68,7 +68,7 @@ final class TagAndColorTests: XCTestCase {
         let night = RGB(hex: "0d1117")!
         for swatch in LabelPalette.swatches {
             let color = RGB(hex: swatch.hex)!
-            let light = LabelStyle(color, dark: false), dark = LabelStyle(color, dark: true)
+            let light = LabelColors(color, dark: false), dark = LabelColors(color, dark: true)
             let onLight = contrast(light.foreground, light.background)
             let onDark = contrast(dark.foreground, mix(dark.background, dark.backgroundOpacity, over: night))
             XCTAssertGreaterThan(onLight, 4.0, "\(swatch.name) light \(onLight)")
