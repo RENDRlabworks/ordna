@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { DEFS } from '../model/catalog'
 import { useStore } from '../store'
-import { CloseIcon, RotateIcon, TrashIcon, TurnLeftIcon, TurnRightIcon } from './icons'
+import { ChevronLeft, ChevronRight, CloseIcon, RotateIcon, TrashIcon } from './icons'
 
 /** The strip above the tray: turn the room, and whatever the piece in hand needs. */
 export function ActionRow() {
@@ -11,11 +11,11 @@ export function ActionRow() {
   const trayOpen = useStore((s) => s.trayOpen)
   return (
     <div className="actions" data-tucked={!trayOpen}>
-      <button className="round" onClick={() => turn(-1)} aria-label="Turn the room left"><TurnLeftIcon /></button>
+      <button className="turn" onClick={() => turn(-1)} aria-label="Turn the room left"><ChevronLeft size={20} /></button>
       <div className="actions-mid">
         {armed ? <Hint def={armed.def} /> : selected ? <ItemBar key={selected} id={selected} /> : null}
       </div>
-      <button className="round" onClick={() => turn(1)} aria-label="Turn the room right"><TurnRightIcon /></button>
+      <button className="turn" onClick={() => turn(1)} aria-label="Turn the room right"><ChevronRight size={20} /></button>
     </div>
   )
 }
@@ -27,7 +27,7 @@ function Hint({ def }: { def: string }) {
   return (
     <div className="pill hint" role="status">
       <span>{text}</span>
-      <button className="ghost" onClick={disarm} aria-label="Put it back"><CloseIcon size={18} /></button>
+      <button className="ghost" onClick={disarm} aria-label="Cancel"><CloseIcon size={18} /></button>
     </div>
   )
 }
@@ -49,8 +49,8 @@ function ItemBar({ id }: { id: string }) {
         ))}
       </div>
       <i className="bar-split" />
-      <button className="ghost" onClick={rotate} aria-label={def.kind === 'wall' ? 'Move to the other wall' : 'Rotate'}><RotateIcon size={21} /></button>
-      <button className="ghost" onClick={remove} aria-label="Delete"><TrashIcon size={21} /></button>
+      <button className="ghost" onClick={rotate} aria-label={def.kind === 'wall' ? 'Move to the other wall' : 'Rotate'}><RotateIcon size={20} /></button>
+      <button className="ghost quiet" onClick={remove} aria-label="Delete"><TrashIcon size={20} /></button>
     </div>
   )
 }

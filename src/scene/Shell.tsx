@@ -6,7 +6,7 @@ import { floorById, paintFinish, wallById, type Finish } from '../model/finishes
 import { q4, SLAB, TILES, WALL_H, WALL_T } from '../model/types'
 import { useStore } from '../store'
 import { wallRise, world, yawNow } from './director'
-import { blobTexture, gridTexture, seamTexture, shadeMaterial } from './materials'
+import { GROUND_SPREAD, gridTexture, groundTexture, seamTexture, shadeMaterial } from './materials'
 
 const textures = new Map<string, Texture>()
 
@@ -48,12 +48,12 @@ export function Shell() {
   const W = TILES[size]
   const outer = W + WALL_T * 2
 
-  const slab = useMemo(() => new RoundedBoxGeometry(outer, SLAB, outer, 3, 0.16), [outer])
-  const panel = useMemo(() => new RoundedBoxGeometry(outer, WALL_H, WALL_T, 2, 0.07), [outer])
+  const slab = useMemo(() => new RoundedBoxGeometry(outer, SLAB, outer, 1, 0.02), [outer])
+  const panel = useMemo(() => new RoundedBoxGeometry(outer, WALL_H, WALL_T, 1, 0.012), [outer])
   const wallMap = finishTexture(wall, W, WALL_H)
   const floorMap = finishTexture(floor, W, W)
   const grid = useRef<Mesh>(null)
-  const under = useMemo(() => Object.assign(shadeMaterial(blobTexture), { opacity: 0.2 }), [])
+  const under = useMemo(() => Object.assign(shadeMaterial(groundTexture), { opacity: 0.4 }), [])
 
   useFrame(() => {
     const g = flat(grid.current)
@@ -65,7 +65,7 @@ export function Shell() {
 
   return (
     <group>
-      <mesh position={[0, -4.4, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[outer * 1.5, outer * 1.5, 1]} renderOrder={-50} material={under}>
+      <mesh position={[0, -SLAB - 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[outer * GROUND_SPREAD, outer * GROUND_SPREAD, 1]} renderOrder={-50} material={under}>
         <planeGeometry />
       </mesh>
       <mesh geometry={slab} position={[0, -SLAB / 2 - 0.012, 0]} receiveShadow>
@@ -124,8 +124,8 @@ function Wall({ k, W, panel, finish, map }: { k: number; W: number; panel: Round
           <planeGeometry args={[W, WALL_H - 0.06]} />
           <meshLambertMaterial key={finish.id + W} map={map} color={map ? '#ffffff' : finish.base} />
         </mesh>
-        <mesh position={[0, 0.15, inner + 0.035]} receiveShadow>
-          <boxGeometry args={[W, 0.3, 0.07]} />
+        <mesh position={[0, 0.1, inner + 0.02]} receiveShadow>
+          <boxGeometry args={[W, 0.2, 0.04]} />
           <meshLambertMaterial color={finish.trim} />
         </mesh>
         <mesh ref={grid} position={[0, WALL_H / 2, inner + 0.012]} renderOrder={4}>

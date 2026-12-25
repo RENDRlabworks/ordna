@@ -1,5 +1,5 @@
 import { useStore } from '../store'
-import { PictureIcon, RoomsIcon, UndoIcon } from './icons'
+import { MoonIcon, PictureIcon, RoomsIcon, SunIcon, UndoIcon } from './icons'
 
 export function TopBar() {
   const { undo, setOverlay, save } = useStore.getState()
@@ -7,12 +7,12 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-side">
-        <button className="round" onClick={() => setOverlay('gallery')} aria-label="Your rooms"><RoomsIcon /></button>
-        <button className="round" onClick={undo} disabled={!canUndo} aria-label="Undo"><UndoIcon /></button>
+        <button className="btn label" onClick={() => setOverlay('gallery')} aria-label="Rooms"><RoomsIcon size={19} /><span>Rooms</span></button>
+        <button className="btn" onClick={undo} disabled={!canUndo} aria-label="Undo"><UndoIcon /></button>
       </div>
       <NightSwitch />
       <div className="topbar-side end">
-        <button className="round" onClick={() => setOverlay('picture')} aria-label="Take a picture"><PictureIcon /></button>
+        <button className="btn" onClick={() => setOverlay('picture')} aria-label="Picture"><PictureIcon /></button>
         <button className="primary compact" onClick={() => save()}>Save</button>
       </div>
     </header>
@@ -24,9 +24,8 @@ function NightSwitch() {
   const setNight = useStore((s) => s.setNight)
   return (
     <button className="night" role="switch" aria-checked={night} aria-label="Night" onClick={() => setNight(!night)}>
-      <i className="night-sky" />
-      <i className="night-star a" /><i className="night-star b" /><i className="night-star c" />
-      <i className="night-knob"><i /></i>
+      <span><SunIcon size={19} /></span>
+      <span><MoonIcon size={19} /></span>
     </button>
   )
 }

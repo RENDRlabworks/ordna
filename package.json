@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource/m-plus-rounded-1c": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^6.0.0",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -48,29 +48,41 @@ const BUILD: Record<RoomType, (size: RoomSize) => { wall: string; floor: string;
   bedroom(size) {
     const L = layout(size)
     const roomy = size !== 's'
-    L.floor('roundrug', roomy ? 3.5 : 2.5, 2.5, 0, 1)
-    L.floor('doublebed', roomy ? 2 : 1, 0, 0, 0)
-    const side = L.floor('nightstand', roomy ? 1 : 0, 0, 0, 0)
-    L.on(side, 'tablelamp', -0.25, -0.25, 0)
-    if (roomy) L.floor('figtree', 5.5, 0, 0, 0)
-    L.wall('window', 1, roomy ? 2.5 : 2, 0)
-    L.wall('stringlights', 0, roomy ? 1.5 : 1, 0)
-    if (size === 'l') L.floor('dresser', 0, 5, 1, 0)
-    return { wall: 'blush', floor: 'birch', items: L.items }
+    const at = roomy ? 2 : 1
+    L.floor('rug', at - 0.5, 1.5, 0, 3)
+    L.floor('doublebed', at, 0, 0, 0)
+    const left = L.floor('nightstand', at - 1, 0, 0, 2)
+    L.on(left, 'tablelamp', -0.25, -0.25, 3)
+    const right = L.floor('nightstand', at + 3, 0, 0, 2)
+    L.on(right, 'mushroom', 0.25, -0.25, 0)
+    L.on(right, 'books', -0.25, 0.25, 0)
+    L.wall('frames', 0, at + 0.5, 2, 3.2)
+    L.wall('window', 1, roomy ? 2.5 : 2, 2)
+    if (roomy) {
+      L.floor('figtree', 0, 0.5, 0, 0)
+      L.floor('lantern', 0.5, 6, 0, 0)
+    }
+    if (size === 'l') {
+      const d = L.floor('dresser', 0, 7.5, 1, 0)
+      L.on(d, 'flowers', 0.25, -0.25, 0)
+    }
+    return { wall: 'dots', floor: 'oak', items: L.items }
   },
   living(size) {
     const L = layout(size)
     const roomy = size !== 's'
-    L.floor('rug', roomy ? 2 : 1, 1.5, 0, 1)
-    L.floor('sofa', roomy ? 2 : 1, 0, 0, 0)
-    L.floor('coffeetable', roomy ? 3 : 2, 2.5, 0, 0)
+    L.floor('rug', roomy ? 2 : 1, 1.5, 0, 0)
+    L.floor('sofa', roomy ? 2 : 1, 0, 0, 3)
+    const low = L.floor('coffeetable', roomy ? 3 : 2, 2.5, 0, 1)
+    L.on(low, 'books', -0.5, 0, 1)
     L.floor('floorlamp', roomy ? 6 : 5, 0, 0, 0)
-    const media = L.floor('sideboard', 0, roomy ? 3 : 2.5, 1, 0)
+    const media = L.floor('sideboard', 0, roomy ? 3 : 2.5, 1, 2)
     L.on(media, 'tv', 0, -0.25, 0)
-    L.wall('frames', 0, roomy ? 3 : 2, 0, 3.4)
-    if (roomy) L.floor('monstera', 0.5, 0.5, 0, 1)
+    L.wall('poster', 0, roomy ? 2.5 : 1.5, 1, 3.3)
+    L.wall('poster', 0, roomy ? 4 : 3, 0, 3.3)
+    if (roomy) L.floor('monstera', 0.5, 0.5, 0, 2)
     if (size === 'l') L.floor('armchair', 7.5, 0, 0, 0)
-    return { wall: 'sage', floor: 'oak', items: L.items }
+    return { wall: 'sage', floor: 'herringbone', items: L.items }
   },
   kitchen(size) {
     const L = layout(size)
@@ -83,27 +95,35 @@ const BUILD: Record<RoomType, (size: RoomSize) => { wall: string; floor: string;
     L.floor('sinkunit', at + 3, 0, 0, 0)
     L.on(c, 'kettle', -0.25, -0.25, 0)
     L.wall('wallcabinet', 0, at, 0)
-    const t = L.floor('roundtable', roomy ? 3 : 2.5, roomy ? 4 : 3, 0, 0)
-    L.on(t, 'flowers', 0, 0, 0)
-    L.floor('chair', roomy ? 2 : 1.5, roomy ? 4.5 : 3.5, 1, 0)
-    L.floor('chair', roomy ? 5 : 4.5, roomy ? 4.5 : 3.5, 3, 0)
-    L.wall('window', 1, roomy ? 3 : 2, 0)
+    const shelf = L.wall('wallshelf', 0, at + 3, 0, 3.4)
+    L.on(shelf, 'mug', -0.5, 0.4, 0)
+    L.on(shelf, 'mug', 0, 0.4, 1)
+    L.on(shelf, 'succulent', 0.5, 0.4, 0)
+    const t = L.floor('roundtable', roomy ? 3 : 2.5, roomy ? 4 : 3, 0, 1)
+    L.on(t, 'flowers', 0, 0, 1)
+    L.floor('chair', roomy ? 2 : 1.5, roomy ? 4.5 : 3.5, 1, 1)
+    L.floor('chair', roomy ? 5 : 4.5, roomy ? 4.5 : 3.5, 3, 1)
+    L.wall('window', 1, roomy ? 3 : 2, 2)
+    if (roomy) L.wall('sconce', 1, 5.5, 1, 3.2)
     return { wall: 'gingham', floor: 'checker', items: L.items }
   },
   office(size) {
     const L = layout(size)
     const roomy = size !== 's'
-    const desk = L.floor('desk', roomy ? 2 : 1.5, 0, 0, 0)
+    const desk = L.floor('desk', roomy ? 2 : 1.5, 0, 0, 2)
     L.on(desk, 'monitor', 0, -0.7, 0)
-    L.on(desk, 'desklamp', -1.25, -0.7, 0)
+    L.on(desk, 'desklamp', -1.25, -0.7, 1)
     L.on(desk, 'mug', 0.75, -0.2, 0)
-    L.floor('deskchair', roomy ? 3 : 2.5, 2, 2, 0)
-    L.floor('bookshelf', 0, roomy ? 2 : 1.5, 1, 0)
-    L.wall('poster', 0, roomy ? 6 : 5, 0)
-    if (roomy) L.floor('monstera', 6, 0, 0, 0)
-    L.wall('window', 1, roomy ? 4.5 : 3.75, 1)
-    if (size === 'l') L.floor('roundrug', 3, 4, 0, 2)
-    return { wall: 'sky', floor: 'herringbone', items: L.items }
+    L.floor('deskchair', roomy ? 3 : 2.5, 2, 2, 1)
+    L.floor('bookshelf', 0, roomy ? 2 : 1.5, 1, 2)
+    L.wall('poster', 0, roomy ? 5.5 : 4.75, 1)
+    if (roomy) {
+      L.floor('figtree', 6.5, 0.5, 0, 0)
+      L.floor('floorlamp', 0.5, 6.5, 0, 1)
+    }
+    L.wall('window', 1, roomy ? 4.5 : 3.75, 2)
+    if (size === 'l') L.floor('roundrug', 3, 4, 0, 0)
+    return { wall: 'ink', floor: 'birch', items: L.items }
   },
 }
 

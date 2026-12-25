@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { NeutralToneMapping, OrthographicCamera } from 'three'
+import { CustomToneMapping, OrthographicCamera } from 'three'
 import { camera as thumbPort, useStore } from '../store'
 import { Atmosphere } from './Atmosphere'
 import { hold, stage, step } from './director'
@@ -44,8 +44,8 @@ function Director() {
     const busy = step(dt, { w: size.width, h: size.height })
     if (hold.pose) return
     const px = (camera.right - camera.left) / size.width
-    outlineGap.uniforms.uWidth.value = px * 1.8
-    outlineRing.uniforms.uWidth.value = px * 4.4
+    outlineGap.uniforms.uWidth.value = px * 1.3
+    outlineRing.uniforms.uWidth.value = px * 2.9
     idle.current = !busy
     if (busy) invalidate()
   }, -1)
@@ -84,7 +84,7 @@ export function Stage() {
         frameloop="demand"
         shadows="percentage"
         dpr={[1, 2]}
-        gl={{ antialias: true, alpha: false, stencil: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
+        gl={{ antialias: true, alpha: false, stencil: true, powerPreference: 'high-performance', toneMapping: CustomToneMapping }}
       >
         <Director />
         <Atmosphere />

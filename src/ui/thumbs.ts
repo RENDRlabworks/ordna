@@ -1,4 +1,4 @@
-import { Box3, DirectionalLight, HemisphereLight, Mesh, NeutralToneMapping, OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import { Box3, CustomToneMapping, DirectionalLight, HemisphereLight, Mesh, OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { DEFS, geometryFor } from '../model/catalog'
 import { furnitureMaterial, skyUniforms } from '../scene/materials'
 
@@ -17,11 +17,11 @@ function open() {
   if (studio) return studio
   const gl = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   gl.setSize(SIZE, SIZE, false)
-  gl.toneMapping = NeutralToneMapping
+  gl.toneMapping = CustomToneMapping
   const scene = new Scene()
-  const sun = new DirectionalLight('#FFEBD2', 1.9)
+  const sun = new DirectionalLight('#FFF1DE', 2.3)
   sun.position.set(1.2, 3.4, 4.6)
-  scene.add(new HemisphereLight('#FFF8EF', '#EBCDB6', 2.1), sun)
+  scene.add(new HemisphereLight('#FFFDF9', '#C9BDAD', 2.0), sun)
   const mesh = new Mesh(undefined, furnitureMaterial())
   scene.add(mesh)
   studio = { gl, scene, cam: new OrthographicCamera(), mesh }
@@ -53,15 +53,13 @@ function shoot(id: string, v: number) {
   Object.assign(cam, { left: cx - half, right: cx + half, top: cy + half, bottom: cy - half, near: 0.1, far: 80 })
   cam.updateProjectionMatrix()
   // Glass always shows a daytime sky here, whatever the room is doing.
-  const { uSkyTop, uSkyLow, uDark } = skyUniforms
-  const keep = [uSkyTop.value.getHex(), uSkyLow.value.getHex(), uDark.value]
-  uSkyTop.value.set('#A6CDE6')
-  uSkyLow.value.set('#FBE7D0')
-  uDark.value = 0
+  const { uSkyTop, uSkyLow } = skyUniforms
+  const keep = [uSkyTop.value.getHex(), uSkyLow.value.getHex()]
+  uSkyTop.value.set('#A9BCC6')
+  uSkyLow.value.set('#E8E4DA')
   gl.render(scene, cam)
   uSkyTop.value.setHex(keep[0])
   uSkyLow.value.setHex(keep[1])
-  uDark.value = keep[2]
   return gl.domElement.toDataURL('image/png')
 }
 

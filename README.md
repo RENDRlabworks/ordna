@@ -1,6 +1,6 @@
 # Ordna
 
-A cozy isometric room decorating toy. Pick a room, fill it with low-poly furniture, then flip the night switch and watch the lamps come on one by one.
+An isometric room to furnish. Pick a bedroom, living room, kitchen or office, arrange the pieces, then switch to night and watch the lamps come on one by one.
 
 Mobile first, light and dark menus, no accounts and no outside services. Rooms live in `localStorage` on your device.
 
@@ -30,7 +30,7 @@ It is a static Vite site, so Vercel needs no configuration.
 ## How it fits together
 
 - `src/model/catalog.ts` holds every item: footprint, colours, lights, and the code that builds its shape. Add an entry there and it appears in the tray, thumbnail included.
-- `src/model/builder.ts` merges simple shapes into one flat-shaded mesh, so each item costs one draw call.
+- `src/model/builder.ts` merges simple shapes into one mesh with smooth curves and crisp edges, so each item costs one draw call.
 - `src/model/placement.ts` has the grid rules as pure functions: snapping, collisions, tabletops, walls, resizing.
 - `src/scene/director.ts` runs everything that moves. The canvas only draws while something is changing.
 - `src/scene/daylight.ts` blends the day, dusk and night moods.

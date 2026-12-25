@@ -27,96 +27,116 @@ function rng(seed: number) {
   }
 }
 
-function shade(hex: string, amount: number) {
+/** Lightens or darkens a hex colour by a share of the full range. */
+function tone(hex: string, amount: number) {
   const n = parseInt(hex.slice(1), 16)
   const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.max(0, Math.min(255, Math.round(c + amount * 255))))
-  return `rgb(${ch.join(',')})`
+  return '#' + ch.map((c) => c.toString(16).padStart(2, '0')).join('')
 }
 
-const plain = (id: string, name: string, base: string, trim: string): Finish => ({ id, name, base, trim })
+/** Walls get skirting and cut edges in a slightly deeper tone of their own colour. */
+const paint = (id: string, name: string, base: string): Finish => ({ id, name, base, trim: tone(base, -0.055) })
+const floor = (id: string, name: string, base: string): Finish => ({ id, name, base, trim: tone(base, -0.13) })
+
+/** Runs a drawing step at every wrapped position, so soft shapes tile without a seam. */
+const wrapped = (g: CanvasRenderingContext2D, s: number, x: number, y: number, reach: number, draw: () => void) => {
+  for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) {
+    if (x + dx + reach < 0 || x + dx - reach > s || y + dy + reach < 0 || y + dy - reach > s) continue
+    g.save()
+    g.translate(x + dx, y + dy)
+    draw()
+    g.restore()
+  }
+}
+
+/** Cloudy brushwork, for limewash and poured floors. */
+const cloudy = (base: string, seed: number, strength: number, count = 420): Draw => (g, s) => {
+  const rand = rng(seed)
+  fill(g, s, base)
+  for (let i = 0; i < count; i++) {
+    const [x, y, a, r] = [rand() * s, rand() * s, rand() * Math.PI, s * (0.05 + rand() * 0.13)]
+    const c = tone(base, (rand() - 0.5) * strength)
+    wrapped(g, s, x, y, r, () => {
+      g.rotate(a)
+      const grad = g.createRadialGradient(0, 0, 0, 0, 0, r)
+      grad.addColorStop(0, c + '55')
+      grad.addColorStop(1, c + '00')
+      g.fillStyle = grad
+      g.scale(1, 0.45)
+      g.beginPath()
+      g.arc(0, 0, r, 0, 7)
+      g.fill()
+    })
+  }
+}
 
 export const WALLS: Finish[] = [
-  plain('cream', 'Cream', '#F7EBDA', '#FFF9EF'),
-  plain('blush', 'Blush', '#F2CFC4', '#FCEDE4'),
-  plain('sage', 'Sage', '#C3D2B8', '#EEF1E2'),
-  plain('sky', 'Sky', '#C2D7E4', '#F1F5F4'),
-  plain('lilac', 'Lilac', '#D6CCE6', '#F4EFF6'),
-  plain('clay', 'Clay', '#DDA98D', '#F8E6D8'),
+  paint('cream', 'Chalk', '#E9E3D7'),
+  { ...paint('dots', 'Limewash', '#D8CDBC'), tiles: 5, draw: cloudy('#D8CDBC', 5, 0.11) },
+  paint('blush', 'Plaster', '#CFAF9B'),
+  paint('lilac', 'Mushroom', '#B5A99B'),
+  paint('sage', 'Lichen', '#A3A68F'),
+  paint('sky', 'Slate', '#83919A'),
+  paint('clay', 'Rust', '#A2644A'),
+  paint('forest', 'Forest', '#485A4E'),
+  paint('ink', 'Ink', '#3A4759'),
   {
-    ...plain('stripes', 'Candy stripe', '#F8ECDD', '#FFF9EF'), tiles: 2,
+    ...paint('stripes', 'Pinstripe', '#E4DCCD'), tiles: 1,
     draw: (g, s) => {
-      fill(g, s, '#F8ECDD')
-      g.fillStyle = '#F3CDB8'
-      for (let i = 0; i < 4; i++) g.fillRect((i * s) / 4, 0, s / 8, s)
+      fill(g, s, '#E4DCCD')
+      g.fillStyle = '#8D8478'
+      for (let i = 0; i < 4; i++) g.fillRect(((i + 0.5) * s) / 4, 0, s * 0.01, s)
     },
   },
   {
-    ...plain('gingham', 'Gingham', '#F6F2E6', '#FBFAF2'), tiles: 1,
+    ...paint('sprig', 'Grasscloth', '#BFB08F'), tiles: 2,
     draw: (g, s) => {
-      fill(g, s, '#F6F2E6')
-      g.fillStyle = 'rgba(158,196,170,.5)'
-      for (let i = 0; i < 2; i++) {
-        g.fillRect((i * s) / 2, 0, s / 4, s)
-        g.fillRect(0, (i * s) / 2, s, s / 4)
+      const rand = rng(17)
+      fill(g, s, '#BFB08F')
+      const rows = 120
+      for (let i = 0; i < rows; i++) {
+        let x = -rand() * s * 0.4
+        while (x < s) {
+          const w = s * (0.1 + rand() * 0.4)
+          g.fillStyle = tone('#BFB08F', (rand() - 0.5) * 0.14)
+          g.fillRect(x, (i * s) / rows, w, s / rows + 0.5)
+          x += w
+        }
       }
     },
   },
   {
-    ...plain('dots', 'Polka dot', '#F4D8CF', '#FDF0EA'), tiles: 1,
+    ...paint('scallop', 'Oak slats', '#B8926A'), tiles: 2,
     draw: (g, s) => {
-      fill(g, s, '#F4D8CF')
-      g.fillStyle = '#FDF3EA'
-      for (const [x, y] of [[0.25, 0.25], [0.75, 0.75]]) {
-        g.beginPath()
-        g.arc(x * s, y * s, s * 0.085, 0, 7)
-        g.fill()
+      const rand = rng(29)
+      const n = 16
+      const w = s / n
+      fill(g, s, '#4A3728')
+      for (let i = 0; i < n; i++) {
+        g.fillStyle = tone('#BD9669', (rand() - 0.5) * 0.06)
+        g.fillRect(i * w, 0, w * 0.76, s)
+        g.fillStyle = 'rgba(255,240,215,.16)'
+        g.fillRect(i * w, 0, w * 0.1, s)
       }
     },
   },
   {
-    ...plain('scallop', 'Scallop', '#BCD3DF', '#EFF4F3'), tiles: 1,
+    ...paint('gingham', 'Zellige tile', '#D9D5C8'), tiles: 2,
     draw: (g, s) => {
-      fill(g, s, '#BCD3DF')
-      g.lineWidth = s * 0.028
-      g.strokeStyle = '#E3EDEE'
-      const r = s / 4
-      for (let row = -1; row < 5; row++) for (let i = -1; i < 4; i++) {
-        const x = i * r * 2 + (row % 2 ? r : 0)
-        g.beginPath()
-        g.arc(x, row * r, r * 0.98, 0, Math.PI)
-        g.stroke()
-      }
-    },
-  },
-  {
-    ...plain('sprig', 'Sprig', '#F5EBD8', '#FFFAF0'), tiles: 2,
-    draw: (g, s) => {
-      fill(g, s, '#F5EBD8')
-      const leaf = (x: number, y: number, a: number, c: string) => {
-        g.save()
-        g.translate(x, y)
-        g.rotate(a)
-        g.fillStyle = c
-        g.beginPath()
-        g.ellipse(0, -s * 0.045, s * 0.02, s * 0.042, 0, 0, 7)
-        g.fill()
-        g.restore()
-      }
-      for (const [x, y, t] of [[0.25, 0.3, 0.2], [0.75, 0.3, -0.3], [0.5, 0.8, 0.1], [0, 0.8, -0.2], [1, 0.8, -0.2]]) {
-        const [px, py] = [x * s, y * s]
-        g.strokeStyle = '#A9BF9C'
-        g.lineWidth = s * 0.008
-        g.beginPath()
-        g.moveTo(px, py + s * 0.09)
-        g.quadraticCurveTo(px + t * s * 0.06, py, px, py - s * 0.05)
-        g.stroke()
-        leaf(px, py - s * 0.03, t, '#A9BF9C')
-        leaf(px, py + s * 0.02, 1.0 + t, '#B9CBA9')
-        leaf(px, py + s * 0.02, -1.0 + t, '#B9CBA9')
-        g.fillStyle = '#EDB69C'
-        g.beginPath()
-        g.arc(px, py - s * 0.09, s * 0.017, 0, 7)
-        g.fill()
+      const rand = rng(41)
+      fill(g, s, '#C2BDB0')
+      const n = 8
+      const c = s / n
+      for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+        const k = rand()
+        const [px, py] = [x * c + c * 0.018, y * c + c * 0.018]
+        const d = c * 0.964
+        const grad = g.createLinearGradient(px, py, px + d, py + d)
+        const base = tone('#DCD8CB', (k - 0.55) * 0.075)
+        grad.addColorStop(0, tone(base, 0.022))
+        grad.addColorStop(1, tone(base, -0.022))
+        g.fillStyle = grad
+        g.fillRect(px, py, d, d)
       }
     },
   },
@@ -125,100 +145,125 @@ export const WALLS: Finish[] = [
 const planks = (base: string, seed: number): Draw => (g, s) => {
   const rand = rng(seed)
   fill(g, s, base)
-  const rows = 8
+  const rows = 12
   const h = s / rows
   for (let r = 0; r < rows; r++) {
-    const cut = ((r * 0.37 + 0.15) % 1) * s
-    for (const [x, w] of [[cut - s, s * 0.5], [cut - s * 0.5, s * 0.5], [cut, s * 0.5], [cut + s * 0.5, s * 0.5]]) {
-      g.fillStyle = shade(base, (rand() - 0.5) * 0.055)
-      g.fillRect(x, r * h, w, h)
-      g.fillStyle = shade(base, -0.1)
-      g.fillRect(x - s * 0.002, r * h, s * 0.004, h)
+    const cut = rand() * s
+    const len = [0.62, 0.38]
+    let x = cut
+    for (const part of len) {
+      const w = part * s
+      const c = tone(base, (rand() - 0.5) * 0.075)
+      for (const dx of [-s, 0]) {
+        g.fillStyle = c
+        g.fillRect(x + dx, r * h, w, h)
+      }
+      // A few long grain lines per board.
+      for (let k = 0; k < 4; k++) {
+        const gy = r * h + h * (0.12 + rand() * 0.76)
+        g.fillStyle = tone(c, -0.03)
+        for (const dx of [-s, 0]) g.fillRect(x + dx + w * rand() * 0.3, gy, w * (0.3 + rand() * 0.35), Math.max(1, s * 0.0012))
+      }
+      g.fillStyle = tone(base, -0.17)
+      for (const dx of [-s, 0]) g.fillRect(x + dx, r * h, s * 0.0024, h)
+      x += w
     }
-    g.fillStyle = shade(base, -0.1)
-    g.fillRect(0, r * h - s * 0.002, s, s * 0.004)
+    g.fillStyle = tone(base, -0.17)
+    g.fillRect(0, r * h, s, s * 0.002)
   }
 }
 
+const HERRING = '#BE996D'
+
 export const FLOORS: Finish[] = [
-  { ...plain('birch', 'Birch planks', '#EBD2B0', '#D9B78E'), tiles: 4, draw: planks('#EBD2B0', 7) },
-  { ...plain('oak', 'Oak planks', '#D9AF83', '#BF9168'), tiles: 4, draw: planks('#D9AF83', 21) },
-  { ...plain('walnut', 'Walnut planks', '#A98067', '#8B6550'), tiles: 4, draw: planks('#A98067', 33) },
+  { ...floor('birch', 'Pale oak', '#D5BF9F'), tiles: 4, draw: planks('#D5BF9F', 7) },
+  { ...floor('oak', 'Natural oak', '#BE9A6E'), tiles: 4, draw: planks('#BE9A6E', 21) },
+  { ...floor('walnut', 'Smoked oak', '#77563F'), tiles: 4, draw: planks('#77563F', 33) },
   {
-    ...plain('herringbone', 'Herringbone', '#E2C19A', '#C7A077'), tiles: 2,
+    ...floor('herringbone', 'Herringbone', HERRING), tiles: 2,
     draw: (g, s) => {
       const rand = rng(5)
-      fill(g, s, '#E2C19A')
+      fill(g, s, HERRING)
       // Blocks of 1 by 4 units on an 8 unit repeat give a seamless herringbone.
       const u = s / 8
-      const tone: Record<number, string> = {}
-      for (let i = 0; i < 16; i++) tone[i] = shade('#E2C19A', (rand() - 0.5) * 0.08)
+      const tones = Array.from({ length: 16 }, () => tone(HERRING, (rand() - 0.5) * 0.1))
       const block = (x: number, y: number, w: number, h: number, c: string) => {
         for (const dx of [-8, 0, 8]) for (const dy of [-8, 0, 8]) {
-          g.fillStyle = shade('#E2C19A', -0.1)
+          g.fillStyle = tone(HERRING, -0.16)
           g.fillRect((x + dx) * u, (y + dy) * u, w * u, h * u)
           g.fillStyle = c
-          g.fillRect((x + dx) * u + s * 0.003, (y + dy) * u + s * 0.003, w * u - s * 0.006, h * u - s * 0.006)
+          g.fillRect((x + dx) * u + s * 0.002, (y + dy) * u + s * 0.002, w * u - s * 0.004, h * u - s * 0.004)
         }
       }
       for (let i = 0; i < 8; i++) {
-        block(i, i, 4, 1, tone[i])
-        block(i, i + 1, 1, 4, tone[i + 8])
+        block(i, i, 4, 1, tones[i])
+        block(i, i + 1, 1, 4, tones[i + 8])
       }
     },
   },
   {
-    ...plain('checker', 'Checker tile', '#F5EEDF', '#D9D3C0'), tiles: 2,
+    ...floor('checker', 'Marble check', '#DAD6CC'), tiles: 2,
     draw: (g, s) => {
-      fill(g, s, '#F5EEDF')
-      g.fillStyle = '#BCD0BC'
-      g.fillRect(0, 0, s / 2, s / 2)
-      g.fillRect(s / 2, s / 2, s / 2, s / 2)
-      g.strokeStyle = 'rgba(255,255,255,.75)'
-      g.lineWidth = s * 0.008
-      for (const p of [0, 0.5, 1]) {
+      const rand = rng(63)
+      const h = s / 2
+      for (const [x, y, dark] of [[0, 0, 1], [1, 1, 1], [1, 0, 0], [0, 1, 0]]) {
+        g.save()
         g.beginPath()
-        g.moveTo(p * s, 0)
-        g.lineTo(p * s, s)
-        g.moveTo(0, p * s)
-        g.lineTo(s, p * s)
-        g.stroke()
+        g.rect(x * h, y * h, h, h)
+        g.clip()
+        g.fillStyle = dark ? '#6A6963' : '#DCD7CC'
+        g.fillRect(x * h, y * h, h, h)
+        g.strokeStyle = dark ? 'rgba(222,218,208,.16)' : 'rgba(110,106,98,.2)'
+        for (let i = 0; i < 5; i++) {
+          g.lineWidth = s * (0.001 + rand() * 0.004)
+          g.beginPath()
+          const [ax, ay] = [(x + rand()) * h, y * h]
+          g.moveTo(ax, ay)
+          g.bezierCurveTo(ax + (rand() - 0.5) * h, ay + h * 0.35, ax + (rand() - 0.5) * h, ay + h * 0.65, ax + (rand() - 0.5) * h, ay + h)
+          g.stroke()
+        }
+        g.restore()
+      }
+      g.fillStyle = 'rgba(60,56,50,.35)'
+      for (const p of [0, h]) {
+        g.fillRect(p, 0, s * 0.002, s)
+        g.fillRect(0, p, s, s * 0.002)
       }
     },
   },
   {
-    ...plain('terracotta', 'Terracotta tile', '#D89C7D', '#BC7F62'), tiles: 2,
+    ...floor('terracotta', 'Terracotta', '#A96F52'), tiles: 2,
     draw: (g, s) => {
       const rand = rng(11)
-      fill(g, s, '#EBC9B0')
-      const n = 4
-      const c = s / n
-      for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
-        g.fillStyle = shade('#D89C7D', (rand() - 0.5) * 0.07)
-        g.beginPath()
-        g.roundRect(x * c + c * 0.03, y * c + c * 0.03, c * 0.94, c * 0.94, c * 0.09)
-        g.fill()
+      fill(g, s, '#8E7A69')
+      const c = s / 4
+      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
+        g.fillStyle = tone('#AC7154', (rand() - 0.5) * 0.09)
+        g.fillRect(x * c + c * 0.016, y * c + c * 0.016, c * 0.968, c * 0.968)
       }
     },
   },
   {
-    ...plain('carpet', 'Oat carpet', '#E8DAC6', '#CDBBA2'), tiles: 2,
-    draw: (g, s) => carpet(g, s, '#E8DAC6', 3),
+    ...floor('concrete', 'Concrete', '#A9A49B'), tiles: 4,
+    draw: (g, s) => {
+      cloudy('#A9A49B', 23, 0.13, 300)(g, s)
+      g.fillStyle = 'rgba(70,66,60,.4)'
+      g.fillRect(0, 0, s, s * 0.0024)
+      g.fillRect(0, 0, s * 0.0024, s)
+    },
   },
-  {
-    ...plain('rosecarpet', 'Rose carpet', '#E3B9B0', '#C9968D'), tiles: 2,
-    draw: (g, s) => carpet(g, s, '#E3B9B0', 9),
-  },
+  { ...floor('carpet', 'Sand wool', '#CBBDA6'), tiles: 2, draw: (g, s) => wool(g, s, '#CBBDA6', 3) },
+  { ...floor('rosecarpet', 'Charcoal wool', '#5E5A55'), tiles: 2, draw: (g, s) => wool(g, s, '#5E5A55', 9) },
 ]
 
-function carpet(g: CanvasRenderingContext2D, s: number, base: string, seed: number) {
+function wool(g: CanvasRenderingContext2D, s: number, base: string, seed: number) {
   const rand = rng(seed)
   fill(g, s, base)
-  for (let i = 0; i < 2600; i++) {
-    g.fillStyle = shade(base, rand() > 0.5 ? 0.028 : -0.034)
-    g.beginPath()
-    g.arc(rand() * s, rand() * s, s * 0.0055, 0, 7)
-    g.fill()
+  const n = 110
+  const c = s / n
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+    g.fillStyle = tone(base, (rand() - 0.5) * 0.085)
+    g.fillRect(x * c, y * c, c * 0.9, c * 0.9)
   }
 }
 
@@ -239,7 +284,7 @@ export function swatchFor(kind: 'wall' | 'floor', f: Finish) {
   const key = kind + f.id
   let url = swatches.get(key)
   if (!url) {
-    url = paintFinish(f, 192).toDataURL('image/png')
+    url = paintFinish(f, 256).toDataURL('image/png')
     swatches.set(key, url)
   }
   return url

@@ -8,18 +8,18 @@ export function Gallery() {
   const rooms = useStore((s) => s.rooms)
   const { setOverlay, beginSetup } = useStore.getState()
   return (
-    <div className="gallery" role="dialog" aria-modal="true" aria-label="Your rooms">
+    <div className="gallery" role="dialog" aria-modal="true" aria-label="Rooms">
       <div className="gallery-in">
         <header>
-          <h1>Your rooms</h1>
+          <h1>Rooms</h1>
           <ThemePicker />
-          <button className="round" onClick={() => setOverlay(null)} aria-label="Back to the room"><CloseIcon /></button>
+          <button className="btn" onClick={() => setOverlay(null)} aria-label="Back to the room"><CloseIcon /></button>
         </header>
         <div className="rooms">
-          <button className="room-new" onClick={beginSetup}><span><PlusIcon size={26} /></span>New room</button>
+          <button className="room-new" onClick={beginSetup}><PlusIcon size={24} />New room</button>
           {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
         </div>
-        {!rooms.length && <p className="empty">Tap Save while you decorate and your room will wait for you here.</p>}
+        {!rooms.length && <p className="empty">Rooms you save are kept here, on this device.</p>}
       </div>
     </div>
   )
@@ -57,7 +57,7 @@ function RoomCard({ room }: { room: SavedRoom }) {
             <small>{when(room.updatedAt)}</small>
           </button>
         )}
-        <button className="ghost" onClick={() => deleteRoom(room.id)} aria-label={`Delete ${room.name}`}><TrashIcon size={19} /></button>
+        <button className="ghost quiet" onClick={() => deleteRoom(room.id)} aria-label={`Delete ${room.name}`}><TrashIcon size={19} /></button>
       </div>
     </article>
   )

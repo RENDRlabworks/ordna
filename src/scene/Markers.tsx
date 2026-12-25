@@ -7,8 +7,8 @@ import { useStore } from '../store'
 import { actors, displayItems, hold, wallRise, world } from './director'
 import { markerMaterial } from './materials'
 
-const PEACH = new Vector3(0.97, 0.63, 0.46)
-const BLOCKED = new Vector3(0.55, 0.45, 0.6)
+const OPEN = new Vector3(0.98, 0.96, 0.925)
+const BLOCKED = new Vector3(0.65, 0.29, 0.23)
 
 /** The patch under the piece in hand. */
 export function Footprint() {
@@ -23,7 +23,7 @@ export function Footprint() {
     if (!drag) return
     const def = DEFS[drag.item.def]
     const t = transformOf(drag.item, indexItems(displayItems()), room.size)
-    u.uColor.value.copy(drag.valid ? PEACH : BLOCKED)
+    u.uColor.value.copy(drag.valid ? OPEN : BLOCKED)
     u.uSize.value.set(def.size[0], def.size[1])
     const m = mesh.current
     m.scale.set(def.size[0], def.size[1], 1)

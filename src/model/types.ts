@@ -40,8 +40,8 @@ export interface SavedRoom extends Room {
 
 export const TILES: Record<RoomSize, number> = { s: 6, m: 8, l: 10 }
 export const WALL_H = 5.2
-export const WALL_T = 0.28
-export const SLAB = 0.5
+export const WALL_T = 0.16
+export const SLAB = 0.26
 
 export const uid = () => Math.random().toString(36).slice(2, 10)
 export const q4 = (n: number) => (((n % 4) + 4) % 4) as Quarter

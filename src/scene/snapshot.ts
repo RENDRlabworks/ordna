@@ -28,7 +28,6 @@ export function capture(size: number, time: PictureTime, margin = 1.1): HTMLCanv
 
   const { scale, mid } = frameFor(world.tiles, size, size, 0, 0)
   hold.pose = () => poseCamera(camera, yawNow(), scale * margin, size, size, mid)
-  hold.starScale = size / 480
   gl.setPixelRatio(1)
   gl.setSize(size, size, false)
   advance()

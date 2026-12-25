@@ -1,13 +1,34 @@
 import {
   AdditiveBlending, BackSide, CanvasTexture, Color, DoubleSide, MeshLambertMaterial, NotEqualStencilFunc, AlwaysStencilFunc, KeepStencilOp, ReplaceStencilOp,
-  MeshBasicMaterial, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, type Texture,
+  MeshBasicMaterial, ShaderChunk, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, type Texture,
 } from 'three'
 
-/** Values every furniture material reads: the sky seen through windows and how dark it is. */
+/**
+ * Photographic response for the whole app: colours stay exactly as mixed until
+ * they get bright, then roll off softly. The stock curves either crush the dark
+ * paints or wash everything out. Used through three's custom tone mapping slot.
+ */
+ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  /* glsl */ `vec3 CustomToneMapping( vec3 color ) {
+    color *= toneMappingExposure;
+    float lift = min( color.r, min( color.g, color.b ) );
+    color -= lift < 0.04 ? lift * 0.25 : 0.01;
+    float peak = max( color.r, max( color.g, color.b ) );
+    const float start = 0.72;
+    if ( peak < start ) return max( color, 0.0 );
+    float d = 1.0 - start;
+    float soft = 1.0 - d * d / ( peak + d - start );
+    color *= soft / peak;
+    float wash = 1.0 - 1.0 / ( 0.18 * ( peak - soft ) + 1.0 );
+    return mix( color, vec3( soft ), wash );
+  }`,
+)
+
+/** The sky seen through windows and in mirrors, shared by all furniture. */
 export const skyUniforms = {
-  uSkyTop: { value: new Color('#A9D0EA') },
-  uSkyLow: { value: new Color('#FFE6CC') },
-  uDark: { value: 0 },
+  uSkyTop: { value: new Color('#A9BCC6') },
+  uSkyLow: { value: new Color('#E8E4DA') },
 }
 
 /** Matte, vertex-coloured, with a per-item switch-on uniform. One shader program for all furniture. */
@@ -22,7 +43,7 @@ export function furnitureMaterial() {
       .replace('#include <common>', '#include <common>\nattribute vec3 aGlow;\nattribute vec2 aFx;\nvarying vec3 vGlow;\nvarying vec2 vFx;\nvarying vec3 vLocal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;\nvFx = aFx;\nvLocal = position;')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uOn;\nuniform vec3 uSkyTop;\nuniform vec3 uSkyLow;\nuniform float uDark;\nvarying vec3 vGlow;\nvarying vec2 vFx;\nvarying vec3 vLocal;')
+      .replace('#include <common>', '#include <common>\nuniform float uOn;\nuniform vec3 uSkyTop;\nuniform vec3 uSkyLow;\nvarying vec3 vGlow;\nvarying vec2 vFx;\nvarying vec3 vLocal;')
       .replace(
         '#include <emissivemap_fragment>',
         /* glsl */ `#include <emissivemap_fragment>
@@ -32,16 +53,6 @@ export function furnitureMaterial() {
         diffuseColor.rgb *= 1.0 - 0.75 * lit * glows;
         if (vFx.y > 0.5) {
           vec3 sky = mix(uSkyLow, uSkyTop, smoothstep(-0.8, 0.7, vLocal.y));
-          // A small moon and a few stars drift into the top corner after dusk.
-          float moon = smoothstep(0.17, 0.155, distance(vLocal.xy, vec2(0.45, 0.42)));
-          float stars = 0.0;
-          stars += smoothstep(0.035, 0.015, distance(vLocal.xy, vec2(-0.5, 0.6)));
-          stars += smoothstep(0.03, 0.012, distance(vLocal.xy, vec2(-0.2, 0.22)));
-          stars += smoothstep(0.03, 0.012, distance(vLocal.xy, vec2(-0.66, -0.05)));
-          stars += smoothstep(0.03, 0.012, distance(vLocal.xy, vec2(0.95, 0.1)));
-          stars += smoothstep(0.035, 0.015, distance(vLocal.xy, vec2(-1.02, 0.34)));
-          float night = smoothstep(0.65, 1.0, uDark);
-          sky = mix(sky, vec3(1.0, 0.93, 0.78), clamp(moon + stars * 0.8, 0.0, 1.0) * night);
           totalEmissiveRadiance += sky;
           diffuseColor.rgb = vec3(0.0);
         }`,
@@ -75,27 +86,27 @@ const hull = (r: number, g: number, b: number) =>
     stencilWrite: true, stencilRef: 1, stencilFunc: NotEqualStencilFunc, stencilZPass: KeepStencilOp, stencilFail: KeepStencilOp, stencilZFail: KeepStencilOp,
   })
 
-/** Peach ring with a pale gap inside it, so it also reads on peach furniture. */
-export const outlineRing = hull(0.96, 0.6, 0.44)
-export const outlineGap = hull(1, 0.985, 0.96)
+/** An ink line around a pale one, so the pair reads on any furniture by day or night. */
+export const outlineRing = hull(0.145, 0.145, 0.118)
+export const outlineGap = hull(0.98, 0.96, 0.925)
 export const outlines = [outlineMask, outlineRing, outlineGap]
 
-/** Rounded footprint patch: valid spots glow peach, blocked ones fade to mauve. */
+/** Footprint patch: a hairline rectangle with a light wash inside it. */
 export function markerMaterial() {
   return new ShaderMaterial({
-    uniforms: { uSize: { value: new Vector2(1, 1) }, uColor: { value: new Vector3(0.96, 0.62, 0.46) }, uAlpha: { value: 0 } },
+    uniforms: { uSize: { value: new Vector2(1, 1) }, uColor: { value: new Vector3(1, 1, 1) }, uAlpha: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `
       varying vec2 vUv; uniform vec2 uSize; uniform vec3 uColor; uniform float uAlpha;
       void main() {
         vec2 p = (vUv - 0.5) * uSize;
-        float r = min(0.2, min(uSize.x, uSize.y) * 0.3);
-        vec2 q = abs(p) - uSize * 0.5 + r + 0.04;
+        float r = 0.03;
+        vec2 q = abs(p) - uSize * 0.5 + r + 0.02;
         float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
         float aa = fwidth(d);
         float inside = 1.0 - smoothstep(-aa, aa, d);
-        float edge = inside * smoothstep(-0.07 - aa, -0.07 + aa, d);
-        gl_FragColor = vec4(uColor, uAlpha * (inside * 0.42 + edge * 0.5));
+        float edge = inside * smoothstep(-0.035 - aa, -0.035 + aa, d);
+        gl_FragColor = vec4(uColor, uAlpha * (inside * 0.26 + edge * 0.7));
       }`,
     transparent: true, depthWrite: false,
   })
@@ -138,7 +149,7 @@ export const haloTexture = canvasTexture(256, (g, s) => {
 })
 
 /** Every painted shadow shares this colour, which follows the time of day. */
-export const shadeColor = new Color('#8A5A48')
+export const shadeColor = new Color('#3A3027')
 export function shadeMaterial(map: Texture) {
   const m = new MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: 0, toneMapped: false })
   m.color = shadeColor
@@ -153,14 +164,30 @@ export const seamTexture = canvasTexture(64, (g, s) => {
   g.fillRect(0, 0, s, s)
 })
 
+/** Contact shadow for the room itself: tight at the edge, then a long soft falloff. */
+export const GROUND_SPREAD = 1.7
+export const groundTexture = canvasTexture(256, (g, s) => {
+  const img = g.createImageData(s, s)
+  const edge = 1 / GROUND_SPREAD
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const px = Math.max(Math.abs(x / (s - 1) - 0.5) * 2 - edge + 0.04, 0)
+    const py = Math.max(Math.abs(y / (s - 1) - 0.5) * 2 - edge + 0.04, 0)
+    const a = Math.max(0, 1 - Math.hypot(px, py) / (1 - edge))
+    const i = (y * s + x) * 4
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = 255
+    img.data[i + 3] = 255 * (0.62 * a * a * a + 0.38 * Math.pow(a, 14))
+  }
+  g.putImageData(img, 0, 0)
+})
+
+/** One hairline cell of the placement grid. */
 export const gridTexture = canvasTexture(128, (g, s) => {
-  g.strokeStyle = 'rgba(255,255,255,.95)'
-  g.lineWidth = s * 0.035
-  g.beginPath()
-  g.roundRect(s * 0.06, s * 0.06, s * 0.88, s * 0.88, s * 0.16)
-  g.stroke()
-  g.fillStyle = 'rgba(255,255,255,.22)'
-  g.fill()
+  g.fillStyle = 'rgba(255,255,255,1)'
+  const w = s * 0.022
+  g.fillRect(0, 0, s, w / 2)
+  g.fillRect(0, s - w / 2, s, w / 2)
+  g.fillRect(0, 0, w / 2, s)
+  g.fillRect(s - w / 2, 0, w / 2, s)
 })
 
 export const HALO = { blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, toneMapped: false } as const

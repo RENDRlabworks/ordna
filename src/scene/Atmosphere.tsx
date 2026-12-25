@@ -1,36 +1,29 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { DirectionalLight, HemisphereLight, PointLight, ShaderMaterial, Vector3 } from 'three'
+import { DirectionalLight, HemisphereLight, PointLight, ShaderMaterial, Vector2, Vector3 } from 'three'
 import { DEFS } from '../model/catalog'
 import { TILES } from '../model/types'
 import { useStore } from '../store'
-import { actors, displayItems, hold, riseOf, smooth, world, yawNow } from './director'
+import { actors, displayItems, riseOf, smooth, world, yawNow } from './director'
 import { moodAt } from './daylight'
 import { shadeColor, skyUniforms } from './materials'
 
-/** The gradient the room floats on, with a slow veil of stars after dark. */
+/** The plain studio gradient the room stands in, which follows the time of day. */
 function Backdrop() {
   const material = useMemo(
     () =>
       new ShaderMaterial({
         depthTest: false, depthWrite: false, toneMapped: false,
-        uniforms: { uTop: { value: new Vector3() }, uMid: { value: new Vector3() }, uLow: { value: new Vector3() }, uBloom: { value: new Vector3() }, uDark: { value: 0 }, uRes: { value: new Vector3(1, 1, 1) } },
+        uniforms: { uTop: { value: new Vector3() }, uMid: { value: new Vector3() }, uLow: { value: new Vector3() }, uBloom: { value: new Vector3() }, uRes: { value: new Vector2(1, 1) } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
         fragmentShader: /* glsl */ `
-          varying vec2 vUv; uniform vec3 uTop, uMid, uLow, uBloom, uRes; uniform float uDark;
+          varying vec2 vUv; uniform vec3 uTop, uMid, uLow, uBloom; uniform vec2 uRes;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           void main() {
             vec3 c = mix(uLow, uMid, smoothstep(0.0, 0.55, vUv.y));
             c = mix(c, uTop, smoothstep(0.42, 1.0, vUv.y));
             vec2 q = (vUv - vec2(0.5, 0.52)) * vec2(uRes.x / uRes.y, 1.0);
             c = mix(c, uBloom, 0.55 * smoothstep(0.62, 0.0, length(q)));
-            float cell = 46.0 * uRes.z;
-            vec2 g = floor(gl_FragCoord.xy / cell);
-            vec2 f = fract(gl_FragCoord.xy / cell);
-            float h = hash(g);
-            vec2 at = vec2(0.2 + 0.6 * hash(g + 3.1), 0.2 + 0.6 * hash(g + 7.7));
-            float star = smoothstep(1.5, 0.3, length((f - at) * cell) / uRes.z) * step(0.72, h);
-            c += star * (0.25 + 0.55 * fract(h * 17.0)) * smoothstep(0.6, 1.0, uDark) * smoothstep(0.25, 0.75, vUv.y) * vec3(1.0, 0.94, 0.86);
             c += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
             gl_FragColor = vec4(c, 1.0);
           }`,
@@ -44,8 +37,7 @@ function Backdrop() {
     u.uMid.value.copy(m.bgMid)
     u.uLow.value.copy(m.bgLow)
     u.uBloom.value.copy(m.bloom)
-    u.uDark.value = world.t
-    u.uRes.value.set(gl.domElement.width, gl.domElement.height, hold.pose ? hold.starScale : gl.getPixelRatio())
+    u.uRes.value.set(gl.domElement.width, gl.domElement.height)
   })
   return (
     <mesh material={material} renderOrder={-100} frustumCulled={false}>
@@ -75,14 +67,13 @@ function Daylight() {
     shadeColor.copy(m.shade)
     skyUniforms.uSkyTop.value.copy(m.skyTop)
     skyUniforms.uSkyLow.value.copy(m.skyLow)
-    skyUniforms.uDark.value = world.t
   })
 
   return (
     <>
       <hemisphereLight ref={hemi} />
       <directionalLight
-        key={size} ref={sun} castShadow shadow-mapSize={[res, res]} shadow-radius={5} shadow-bias={-0.0004} shadow-normalBias={0.055} shadow-intensity={0.62}
+        key={size} ref={sun} castShadow shadow-mapSize={[res, res]} shadow-radius={3.5} shadow-bias={-0.0004} shadow-normalBias={0.055} shadow-intensity={0.72}
         shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach} shadow-camera-near={1} shadow-camera-far={50}
       />
     </>

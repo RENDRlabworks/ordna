@@ -5,21 +5,21 @@ import { SIZES } from '../model/starters'
 import { insets, stage } from '../scene/director'
 import { carryFromTray } from '../scene/interaction'
 import { useStore, type TrayTab } from '../store'
-import { CheckIcon, ChevronUp } from './icons'
+import { ChevronDown, ChevronUp } from './icons'
 import { peekThumb, requestThumb } from './thumbs'
 
 const TABS: { id: TrayTab; name: string }[] = [
   { id: 'paint', name: 'Room' },
   { id: 'floor', name: 'Floor' },
-  { id: 'seating', name: 'Seats' },
+  { id: 'seating', name: 'Seating' },
   { id: 'beds', name: 'Beds' },
   { id: 'tables', name: 'Tables' },
   { id: 'storage', name: 'Storage' },
-  { id: 'lights', name: 'Lights' },
-  { id: 'wall', name: 'On the wall' },
+  { id: 'lights', name: 'Lighting' },
+  { id: 'wall', name: 'Wall' },
   { id: 'plants', name: 'Plants' },
   { id: 'kitchen', name: 'Kitchen' },
-  { id: 'small', name: 'Little things' },
+  { id: 'small', name: 'Objects' },
 ]
 
 /** Reports how much of the screen a bottom panel covers, so the room is framed above it. */
@@ -59,18 +59,20 @@ export function Tray() {
   return (
     <>
       <div className="tray" data-tray data-open={open} ref={ref} inert={!open}>
-        <button className="tray-grip" onClick={() => setTray(false)} aria-label="Hide the tray"><i /></button>
-        <div className="tabs" role="tablist" ref={tabs} aria-label="Furniture">
-          {TABS.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.name}</button>
-          ))}
+        <div className="tray-head">
+          <div className="tabs" role="tablist" ref={tabs} aria-label="Catalogue">
+            {TABS.map((t) => (
+              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.name}</button>
+            ))}
+          </div>
+          <button className="tray-hide" onClick={() => setTray(false)} aria-label="Hide the tray"><ChevronDown size={18} /></button>
         </div>
         <div className="cards" ref={cards} role="tabpanel" key={tab}>
           <Cards tab={tab} />
         </div>
       </div>
       <button className="untuck" data-open={!open && !busy} inert={open || busy} onClick={() => setTray(true)}>
-        <ChevronUp size={20} /> Decorate
+        <ChevronUp size={18} /> Decorate
       </button>
     </>
   )
@@ -125,7 +127,7 @@ function ItemCard({ def }: { def: ItemDef }) {
 function Pick({ name, on, onClick, children }: { name: string; on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button className="card" aria-pressed={on} onClick={onClick}>
-      <span className="card-pic">{children}{on && <span className="tick"><CheckIcon size={16} /></span>}</span>
+      <span className="card-pic">{children}</span>
       <span className="card-name">{name}</span>
     </button>
   )
@@ -149,14 +151,14 @@ function SizeCards() {
   ))
 }
 
-/** A tiny cutaway room that grows with the size it stands for. */
+/** A line drawing of the cutaway, at the scale it stands for. */
 export function SizeGlyph({ size }: { size: 's' | 'm' | 'l' }) {
   const k = { s: 0.62, m: 0.8, l: 1 }[size]
   return (
     <svg viewBox="-50 -50 100 100" className="size-glyph" aria-hidden="true">
       <g transform={`translate(0 ${6 * k}) scale(${k})`}>
-        <path d="M0-38 40-18v26L0-12Z" className="g-wall" />
-        <path d="M0-38-40-18v26L0-12Z" className="g-wall alt" />
+        <path d="M0-38 40-18v26L0-12Z" />
+        <path d="M0-38-40-18v26L0-12Z" />
         <path d="M0-12 40 8 0 28-40 8Z" className="g-floor" />
       </g>
     </svg>
