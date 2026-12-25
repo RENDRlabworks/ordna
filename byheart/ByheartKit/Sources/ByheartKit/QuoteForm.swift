@@ -54,6 +54,7 @@ public struct QuoteForm: View {
                 .onChange(of: typedTag) { reveal("tags", with: scroller) }
             }
             .primerScreen()
+            .keepsSwipeBack()
             .navigationTitle(title)
             .toolbar {
                 FlatToolbarItem(.cancellationAction) {
@@ -136,9 +137,7 @@ public struct QuoteForm: View {
             }
         }
         .focused($focus, equals: field)
-        .primerField(isFocused: focus == field)
-        .contentShape(Rectangle())
-        .onTapGesture { focus = field }
+        .primerField(isFocused: focus == field) { focus = field }
         .accessibilityIdentifier("\(label.lowercased())-input")
     }
 

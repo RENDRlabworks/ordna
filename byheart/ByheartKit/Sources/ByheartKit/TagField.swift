@@ -37,9 +37,7 @@ struct TagField: View {
                     }
                     .accessibilityIdentifier("tag-input")
             }
-            .primerField(isFocused: isFocused)
-            .contentShape(Rectangle())
-            .onTapGesture { focus.wrappedValue = true }
+            .primerField(isFocused: isFocused) { focus.wrappedValue = true }
 
             suggestions
         }
@@ -87,6 +85,7 @@ struct TagField: View {
         }
         .buttonStyle(.row)
         .overlay(alignment: .top) { Hairline() }
+        .accessibilityIdentifier("suggest-\(name)")
     }
 
     private func commit(_ entry: String) {

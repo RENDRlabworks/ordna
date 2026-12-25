@@ -19,6 +19,7 @@ struct RootView: View {
             QuoteListScreen(browsing: browsing, isAdding: $isAdding) { reloads += 1 }
                 .id(reloads)
                 .primerScreen()
+                .keepsSwipeBack()
                 .navigationTitle("Byheart")
                 .toolbar {
                     FlatToolbarItem(.topBarLeading) {

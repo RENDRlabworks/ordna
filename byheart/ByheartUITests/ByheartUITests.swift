@@ -6,7 +6,6 @@ final class ByheartUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
-        XCUIDevice.shared.appearance = .light
     }
 
     private func launch(_ arguments: String...) {
@@ -52,7 +51,7 @@ final class ByheartUITests: XCTestCase {
         app.buttons["Add quote"].firstMatch.tap()
         write("simplify simplify", in: "quote-input")
         write("si", in: "tag-input")
-        let suggestion = app.buttons.matching(NSPredicate(format: "label CONTAINS 'simplicity'")).firstMatch
+        let suggestion = app.buttons["suggest-simplicity"]
         XCTAssertTrue(suggestion.waitForExistence(timeout: 5))
         sleep(1)
         snap("form-suggestions")
@@ -65,7 +64,7 @@ final class ByheartUITests: XCTestCase {
         snap("duplicate")
         app.buttons["view-duplicate"].tap()
         XCTAssertTrue(app.staticTexts["Simplify, simplify."].waitForExistence(timeout: 5))
-        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Back"].firstMatch.tap()
         app.buttons["Save anyway"].tap()
         waitForCount("2 quotes")
     }
@@ -92,9 +91,12 @@ final class ByheartUITests: XCTestCase {
         waitForCount("8 quotes")
         rows.firstMatch.tap()
         app.buttons["Edit"].tap()
-        write(" Updated.", in: "note-input")
+        // Right of the words, where a person taps to carry on writing.
+        let note = field("note-input")
+        note.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.25)).tap()
+        note.typeText(" Updated.")
         app.buttons["save"].tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Updated.'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Read this one every January. Updated."].waitForExistence(timeout: 5), "The cursor was not at the end")
         app.buttons["Copy"].tap()
         XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 2))
         app.buttons["Delete"].tap()
@@ -109,10 +111,21 @@ final class ByheartUITests: XCTestCase {
         waitForCount("8 quotes")
         rows.firstMatch.tap()
         XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
-        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
-        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        swipeFromTheEdge()
         waitForCount("8 quotes")
         XCTAssertTrue(app.buttons["Copy"].waitForNonExistence(timeout: 5))
+
+        // There is nothing behind the list, and trying must not leave the app stuck.
+        swipeFromTheEdge()
+        rows.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["Copy"].exists)
+    }
+
+    private func swipeFromTheEdge() {
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
     }
 
     func testManageTags() {
@@ -142,37 +155,51 @@ final class ByheartUITests: XCTestCase {
         waitForCount("6 tags")
     }
 
-    func testScreensInLightAndDark() {
-        for (mode, name) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
-            XCUIDevice.shared.appearance = mode
-            launch("-demo")
-            waitForCount("8 quotes")
-            snap("\(name)-1-list")
-            app.buttons["chip-stoicism"].tap()
-            write("life", in: "search-input")
-            snap("\(name)-2-search")
-            app.buttons["Clear"].tap()
-            rows.element(boundBy: 0).tap()
-            XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
-            snap("\(name)-3-detail")
-            app.buttons["Edit"].tap()
-            XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
-            snap("\(name)-4-edit")
-            app.buttons["Cancel"].tap()
-            app.navigationBars.buttons.firstMatch.tap()
-            app.buttons["Tags"].firstMatch.tap()
-            waitForCount("8 tags")
-            snap("\(name)-5-tags")
-            app.buttons["tag-design"].tap()
-            XCTAssertTrue(app.buttons["save-tag"].waitForExistence(timeout: 5))
-            snap("\(name)-6-tag")
-            app.navigationBars.buttons.firstMatch.tap()
-            app.navigationBars.buttons.firstMatch.tap()
-            app.buttons["Export and import"].firstMatch.tap()
-            XCTAssertTrue(app.buttons["Import JSON"].waitForExistence(timeout: 5))
-            snap("\(name)-7-transfer")
-            app.terminate()
-        }
+    /// Run once per system appearance. The workflow sets the simulator and names the mode it expects.
+    func testScreens() {
+        let mode = ProcessInfo.processInfo.environment["APPEARANCE"] ?? "light"
+        launch("-demo")
+        waitForCount("8 quotes")
+        XCTAssertEqual(isDark(XCUIScreen.main.screenshot()), mode == "dark", "The app does not follow the system")
+        snap("\(mode)-1-list")
+        app.buttons["chip-stoicism"].tap()
+        write("life", in: "search-input")
+        snap("\(mode)-2-filtering")
+        sleep(1)
+        snap("\(mode)-2-search")
+        app.buttons["Clear"].tap()
+        rows.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5))
+        snap("\(mode)-3-detail")
+        app.buttons["Edit"].tap()
+        XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
+        snap("\(mode)-4-edit")
+        app.buttons["Cancel"].tap()
+        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Tags"].firstMatch.tap()
+        waitForCount("8 tags")
+        snap("\(mode)-5-tags")
+        app.buttons["tag-design"].tap()
+        XCTAssertTrue(app.buttons["save-tag"].waitForExistence(timeout: 5))
+        snap("\(mode)-6-tag")
+        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Export and import"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Import JSON"].waitForExistence(timeout: 5))
+        snap("\(mode)-7-transfer")
+    }
+
+    /// Looks at one pixel of bare canvas in the left margin.
+    private func isDark(_ screenshot: XCUIScreenshot) -> Bool {
+        guard let image = screenshot.image.cgImage,
+              let pixel = image.cropping(to: CGRect(x: 6, y: image.height / 2, width: 1, height: 1)),
+              let context = CGContext(
+                  data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              )
+        else { return false }
+        context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return context.data!.load(as: UInt8.self) < 64
     }
 
     func testLargestText() {

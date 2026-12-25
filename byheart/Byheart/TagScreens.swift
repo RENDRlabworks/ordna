@@ -153,7 +153,7 @@ private struct TagEditor: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
-                .primerField(isFocused: isNaming)
+                .primerField(isFocused: isNaming) { isNaming = true }
                 .accessibilityIdentifier("tag-name")
                 .onChange(of: name) { clash = nil }
             if let clash {

@@ -21,10 +21,12 @@ public extension View {
             .overlay { shape.strokeBorder(border, lineWidth: width) }
     }
 
-    func primerField(isFocused: Bool) -> some View {
+    /// Taps on the padding call `focus`. Taps on the text itself are left alone, so the cursor lands where tapped.
+    func primerField(isFocused: Bool, focus: @escaping () -> Void) -> some View {
         padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background { Color.clear.contentShape(Rectangle()).onTapGesture(perform: focus) }
             .primerBox(border: isFocused ? Primer.accentFill : Primer.border, width: isFocused ? 2 : 1)
     }
 }
@@ -135,6 +137,41 @@ public extension View {
             navigationBarBackButtonHidden().toolbar { FlatToolbarItem(.topBarLeading) { BackButton() } }
         } else {
             self
+        }
+    }
+
+    /// Goes on the first screen of a stack that uses `flatBackButton`.
+    @ViewBuilder
+    func keepsSwipeBack() -> some View {
+        if #available(iOS 26.0, *) {
+            background { SwipeBack().accessibilityHidden(true) }
+        } else {
+            self
+        }
+    }
+}
+
+/// UIKit stops swiping back once its own back button is hidden. This decides instead of UIKit,
+/// and allows the swipe on every screen but the first.
+@available(iOS 26.0, *)
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+
+    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            navigationController?.interactivePopGestureRecognizer?.delegate = self
+            navigationController?.interactiveContentPopGestureRecognizer?.delegate = self
+        }
+
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let stack = navigationController, stack.viewControllers.count > 1, stack.transitionCoordinator == nil else {
+                return false
+            }
+            guard let drag = gesture as? UIPanGestureRecognizer else { return true }
+            let speed = drag.velocity(in: drag.view)
+            return speed.x > abs(speed.y)
         }
     }
 }

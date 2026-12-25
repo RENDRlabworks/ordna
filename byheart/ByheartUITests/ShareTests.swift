@@ -17,6 +17,7 @@ final class ShareTests: XCTestCase {
     /// The toolbar's Share button sends the page, so the source fills itself in.
     func testSharePageWithSelection() {
         select(paragraph: "This domain is for use")
+        record("page-1-selected")
         safari.buttons["MoreMenuButton"].firstMatch.tap()
         let share = item("Share")
         if !share.waitForExistence(timeout: 3) { safari.buttons["MoreMenuButton"].firstMatch.tap() }
@@ -42,9 +43,12 @@ final class ShareTests: XCTestCase {
     private func select(paragraph: String) {
         let text = safari.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", paragraph)).firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 30))
-        sleep(2)
-        text.press(forDuration: 1.2)
+        // Safari covers the page with a tip the first time, and any touch only closes the tip.
+        let tip = safari.buttons["xmark.circle.fill"].firstMatch
+        if tip.waitForExistence(timeout: 5) { tip.tap() }
         sleep(1)
+        text.press(forDuration: 1.2)
+        XCTAssertTrue(item("Copy").waitForExistence(timeout: 5), "No text was selected")
     }
 
     private func item(_ labels: String...) -> XCUIElement {

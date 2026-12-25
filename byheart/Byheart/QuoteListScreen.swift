@@ -111,10 +111,10 @@ private struct QuoteBrowser: View {
                         VStack(spacing: 0) {
                             header(showing: results.count, isFiltered: !query.isEmpty || !picked.isEmpty)
                             if results.isEmpty {
-                                noMatches.transition(.opacity)
+                                noMatches.transition(fadeIn)
                             } else {
                                 LazyVStack(spacing: 0) {
-                                    ForEach(results) { QuoteRow(entry: $0, query: query).transition(.opacity) }
+                                    ForEach(results) { QuoteRow(entry: $0, query: query).geometryGroup().transition(fadeIn) }
                                 }
                             }
                         }
@@ -127,6 +127,9 @@ private struct QuoteBrowser: View {
             .scrollDismissesKeyboard(.immediately)
         }
     }
+
+    /// Rows that no longer match go at once, so text never fades out underneath other text.
+    private var fadeIn: AnyTransition { .asymmetric(insertion: .opacity, removal: .identity) }
 
     private func chips(_ picked: Set<UUID>) -> some View {
         ScrollView(.horizontal) {
@@ -205,7 +208,7 @@ private struct SearchBox: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Primer.textMuted).accessibilityHidden(true)
+            Image(systemName: "magnifyingglass").foregroundStyle(Primer.textMuted).accessibilityHidden(true).allowsHitTesting(false)
             TextField("Search quotes", text: $typed, prompt: Text("Search words, authors, sources, tags").foregroundStyle(Primer.textMuted))
                 .focused($isFocused)
                 .textInputAutocapitalization(.never)
@@ -222,9 +225,7 @@ private struct SearchBox: View {
             }
         }
         .font(.geist(15))
-        .primerField(isFocused: isFocused)
-        .contentShape(Rectangle())
-        .onTapGesture { isFocused = true }
+        .primerField(isFocused: isFocused) { isFocused = true }
     }
 }
 
