@@ -1,0 +1,56 @@
+name: Byheart
+
+on:
+  push:
+    paths: ["byheart/**", ".github/workflows/byheart.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: byheart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: byheart
+    env:
+      XCODE: -project Byheart.xcodeproj -scheme Byheart -derivedDataPath build CODE_SIGN_IDENTITY=-
+      SHOW: "error:|warning: .*[Bb]yheart|Test [Cc]ase|Executed|\\*\\* |quotes filtered"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pick the simulator
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | contains("iOS")) | .value[] | select(.name == "iPhone 17").udid] | last')
+          echo "Using $id"
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          echo "PHONE=platform=iOS Simulator,id=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id" || true
+      - name: Build
+        id: build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing $XCODE -destination "$PHONE" 2>&1 | tee "$RUNNER_TEMP/out/build.log" | grep -E "$SHOW"
+      - name: Swipe trial
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR"
+          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartUITests/SwipeTrialTests 2>&1 | tee "$RUNNER_TEMP/out/ui.log" | grep -E "$SHOW|TRIAL" || true
+          xcrun simctl spawn "$SIMULATOR" log show --last 20m --style compact --predicate 'eventMessage CONTAINS "SWIPE"' > "$RUNNER_TEMP/out/swipe.log" || true
+      - name: Collect screenshots and crash reports
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ui.xcresult" --output-path "$RUNNER_TEMP/out/shots" || true
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/dark.xcresult" --output-path "$RUNNER_TEMP/out/shots-dark" || true
+          find ~/Library/Logs/DiagnosticReports -name "*.ips" -exec cp {} "$RUNNER_TEMP/out/" \; || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: results
+          path: ${{ runner.temp }}/out
+          retention-days: 7
