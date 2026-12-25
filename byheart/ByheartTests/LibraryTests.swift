@@ -1,5 +1,6 @@
 import ByheartCore
 import SwiftData
+import UIKit
 import XCTest
 @testable import ByheartKit
 

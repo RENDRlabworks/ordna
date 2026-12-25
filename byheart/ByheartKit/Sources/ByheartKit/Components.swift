@@ -54,7 +54,7 @@ public struct PrimerButtonStyle: ButtonStyle {
 
     private struct ButtonBody: View {
         @Environment(\.isEnabled) private var isEnabled
-        let configuration: Configuration
+        let configuration: ButtonStyleConfiguration
         let kind: Kind
         let fillsWidth: Bool
 

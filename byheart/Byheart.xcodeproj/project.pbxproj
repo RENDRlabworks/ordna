@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		8E0FE3E60F1BA44AA86B3E62 /* ByheartKit in Frameworks */ = {isa = PBXBuildFile; productRef = 774034900D9D455C3C0256AE /* ByheartKit */; };
 		EF37C2041D43F2888242E8B5 /* ByheartKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3A9B361239077119CE38AA79 /* ByheartKit */; };
+		D4242AB9700EEC630D499520 /* ByheartKit in Frameworks */ = {isa = PBXBuildFile; productRef = A825E4162651BD325A7DBA63 /* ByheartKit */; };
 		6092050385141AE14E2AEFA8 /* ByheartShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -46,6 +47,7 @@
 /* Begin PBXFileReference section */
 		F1E817985D5DEBBB88F7FC1B /* Byheart.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Byheart.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ByheartShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D82423BFF50840DF6577E2AD /* ByheartTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ByheartTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0141131D3076675060EB8BEE /* ByheartUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ByheartUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3EC47B9B3D56CB47AEE1E3EF /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		7DD601590780B452975C926A /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -60,6 +62,11 @@
 		02519FCF79037C69FA0D882A /* ByheartShare */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ByheartShare;
+			sourceTree = "<group>";
+		};
+		8798F396ADCA1CAD3A51F239 /* ByheartTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ByheartTests;
 			sourceTree = "<group>";
 		};
 		14C4BC4BA498479B1AABA98D /* ByheartUITests */ = {
@@ -91,6 +98,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AAC02362FD83C8834FBFD8EE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4242AB9700EEC630D499520 /* ByheartKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		85AA7A613062144CB3FC5177 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -108,6 +123,7 @@
 				3EC47B9B3D56CB47AEE1E3EF /* Config.xcconfig */,
 				BD0DBA526E91FD42E11F5246 /* Byheart */,
 				02519FCF79037C69FA0D882A /* ByheartShare */,
+				8798F396ADCA1CAD3A51F239 /* ByheartTests */,
 				14C4BC4BA498479B1AABA98D /* ByheartUITests */,
 				AD27F43B0F3CC0BB64E08889 /* Support */,
 				84C01BADC7BE5B76C4ABB2D0 /* Products */,
@@ -119,6 +135,7 @@
 			children = (
 				F1E817985D5DEBBB88F7FC1B /* Byheart.app */,
 				A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */,
+				D82423BFF50840DF6577E2AD /* ByheartTests.xctest */,
 				0141131D3076675060EB8BEE /* ByheartUITests.xctest */,
 			);
 			name = Products;
@@ -174,6 +191,29 @@
 			productName = ByheartShare;
 			productReference = A50E3F9F4B3879EC82D0FAAA /* ByheartShare.appex */;
 			productType = "com.apple.product-type.app-extension";
+		};
+		56C81F001B69E363C7EBCA01 /* ByheartTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D50F0D977B3D423FD1F93156 /* Build configuration list for PBXNativeTarget "ByheartTests" */;
+			buildPhases = (
+				83F450FFDCF5313CBC5308E3 /* Sources */,
+				AAC02362FD83C8834FBFD8EE /* Frameworks */,
+				1E663651F3641054CAF2799C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8798F396ADCA1CAD3A51F239 /* ByheartTests */,
+			);
+			name = ByheartTests;
+			packageProductDependencies = (
+				A825E4162651BD325A7DBA63 /* ByheartKit */,
+			);
+			productName = ByheartTests;
+			productReference = D82423BFF50840DF6577E2AD /* ByheartTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		B2A848107B68DB030712D518 /* ByheartUITests */ = {
 			isa = PBXNativeTarget;
@@ -232,6 +272,7 @@
 			targets = (
 				D999532ECBD5774B6FEF7921 /* Byheart */,
 				03027EBEC235A9EFE7A7012D /* ByheartShare */,
+				56C81F001B69E363C7EBCA01 /* ByheartTests */,
 				B2A848107B68DB030712D518 /* ByheartUITests */,
 			);
 		};
@@ -246,6 +287,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		F824B9F5C359701BBE4FA010 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1E663651F3641054CAF2799C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -270,6 +318,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1C9DA09598C88015594BD62C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83F450FFDCF5313CBC5308E3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -435,6 +490,20 @@
 			};
 			name = Release;
 		};
+		F5A36D305A29C761D1B63291 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID).tests";
+			};
+			name = Debug;
+		};
+		A3C7D679198A5B8C03B7BA93 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BYHEART_ID).tests";
+			};
+			name = Release;
+		};
 		3802D33F1DAD431C0CDEDDF5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -481,6 +550,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		D50F0D977B3D423FD1F93156 /* Build configuration list for PBXNativeTarget "ByheartTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F5A36D305A29C761D1B63291 /* Debug */,
+				A3C7D679198A5B8C03B7BA93 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		8131C35383827227BE20947E /* Build configuration list for PBXNativeTarget "ByheartUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -505,6 +583,10 @@
 			productName = ByheartKit;
 		};
 		3A9B361239077119CE38AA79 /* ByheartKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ByheartKit;
+		};
+		A825E4162651BD325A7DBA63 /* ByheartKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ByheartKit;
 		};

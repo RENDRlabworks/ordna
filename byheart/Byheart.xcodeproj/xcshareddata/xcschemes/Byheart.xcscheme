@@ -11,11 +11,7 @@
    <TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "YES">
       <Testables>
          <TestableReference skipped = "NO">
-            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "ByheartCoreTests" BuildableName = "ByheartCoreTests" BlueprintName = "ByheartCoreTests" ReferencedContainer = "container:ByheartKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference skipped = "NO">
-            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "ByheartKitTests" BuildableName = "ByheartKitTests" BlueprintName = "ByheartKitTests" ReferencedContainer = "container:ByheartKit">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "56C81F001B69E363C7EBCA01" BuildableName = "ByheartTests.xctest" BlueprintName = "ByheartTests" ReferencedContainer = "container:Byheart.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference skipped = "NO">

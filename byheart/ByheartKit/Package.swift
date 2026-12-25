@@ -12,7 +12,5 @@ let package = Package(
         .target(name: "ByheartCore"),
         // SwiftData store, theme and the views the app and share extension both use.
         .target(name: "ByheartKit", dependencies: ["ByheartCore"], resources: [.process("Resources")]),
-        .testTarget(name: "ByheartCoreTests", dependencies: ["ByheartCore"]),
-        .testTarget(name: "ByheartKitTests", dependencies: ["ByheartKit"]),
     ]
 )

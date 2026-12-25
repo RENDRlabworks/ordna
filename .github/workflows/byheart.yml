@@ -13,42 +13,40 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ matrix.name }}
+    name: Build and test
     runs-on: macos-26
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Library
-            only: -only-testing:ByheartCoreTests -only-testing:ByheartKitTests
-          - name: App
-            only: -only-testing:ByheartUITests/ByheartUITests
-          - name: Share from Safari
-            only: -only-testing:ByheartUITests/ShareTests
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: byheart
+    env:
+      XCODE: -project Byheart.xcodeproj -scheme Byheart -derivedDataPath build CODE_SIGN_IDENTITY=-
+      PHONE: platform=iOS Simulator,name=iPhone 17
+      SHOW: "error:|warning: .*[Bb]yheart|Test [Cc]ase|Executed|\\*\\* |quotes filtered"
     steps:
-      - uses: actions/checkout@v4
-      - name: Test
+      - uses: actions/checkout@v5
+      - name: Build
         run: |
           set -o pipefail
-          xcodebuild -version
-          xcodebuild test -project Byheart.xcodeproj -scheme Byheart \
-            -destination "platform=iOS Simulator,name=iPhone 17" \
-            -resultBundlePath "$RUNNER_TEMP/result.xcresult" -parallel-testing-enabled NO \
-            CODE_SIGN_IDENTITY=- ${{ matrix.only }} 2>&1 | tee "$RUNNER_TEMP/build.log" \
-            | grep -E "error:|warning: .*swift|Test [Cc]ase|Executed|\*\* TEST|quotes filtered"
+          mkdir -p "$RUNNER_TEMP/out"
+          xcodebuild build-for-testing $XCODE -destination "$PHONE" 2>&1 | tee "$RUNNER_TEMP/out/build.log" | grep -E "$SHOW"
+      - name: Library tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartTests \
+            2>&1 | tee "$RUNNER_TEMP/out/unit.log" | grep -E "$SHOW"
+      - name: App tests
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartUITests \
+            -resultBundlePath "$RUNNER_TEMP/ui.xcresult" 2>&1 | tee "$RUNNER_TEMP/out/ui.log" | grep -E "$SHOW"
       - name: Collect screenshots
         if: always()
-        run: |
-          mkdir -p "$RUNNER_TEMP/out"
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/out" || true
-          cp "$RUNNER_TEMP/build.log" "$RUNNER_TEMP/out/" || true
-      - uses: actions/upload-artifact@v4
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ui.xcresult" --output-path "$RUNNER_TEMP/out/shots" || true
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: ${{ matrix.name }}
+          name: results
           path: ${{ runner.temp }}/out
           retention-days: 7
