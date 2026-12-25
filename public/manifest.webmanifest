@@ -1,7 +1,7 @@
 {
   "name": "Ordna",
   "short_name": "Ordna",
-  "description": "Decorate a small cosy room, then switch to night and watch it glow.",
+  "description": "Decorate a small cozy room, then switch to night and watch it glow.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fce6d2",

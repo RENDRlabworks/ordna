@@ -1,6 +1,6 @@
 # Ordna
 
-A cosy isometric room decorating toy. Pick a room, fill it with low-poly furniture, then flip the night switch and watch the lamps come on one by one.
+A cozy isometric room decorating toy. Pick a room, fill it with low-poly furniture, then flip the night switch and watch the lamps come on one by one.
 
 Mobile first, light and dark menus, no accounts and no outside services. Rooms live in `localStorage` on your device.
 
