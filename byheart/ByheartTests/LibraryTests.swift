@@ -88,7 +88,7 @@ final class LibraryTests: XCTestCase {
             copies.append(tag)
         }
         try context.save()
-        let survivor = copies.map(\.uuid).min { $0.uuidString < $1.uuidString }
+        let survivor = try XCTUnwrap(copies.map(\.uuid).min { $0.uuidString < $1.uuidString })
         try library.mergeRepeatedTags()
         XCTAssertEqual(tags.map(\.uuid), [survivor])
         XCTAssertTrue(quotes.allSatisfy { $0.tags?.map(\.uuid) == [survivor] })
