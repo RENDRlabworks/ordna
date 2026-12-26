@@ -37,11 +37,28 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing $XCODE -destination "$PHONE" 2>&1 | tee "$RUNNER_TEMP/out/build.log" | grep -E "$SHOW"
-      - name: Swipe trial
+      - name: Library tests
         run: |
+          set -o pipefail
+          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartTests \
+            2>&1 | tee "$RUNNER_TEMP/out/unit.log" | grep -E "$SHOW"
+      - name: App tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
           xcrun simctl bootstatus "$SIMULATOR"
-          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartUITests/SwipeTrialTests 2>&1 | tee "$RUNNER_TEMP/out/ui.log" | grep -E "$SHOW|TRIAL" || true
-          xcrun simctl spawn "$SIMULATOR" log show --last 20m --style compact --predicate 'eventMessage CONTAINS "SWIPE"' > "$RUNNER_TEMP/out/swipe.log" || true
+          xcrun simctl ui "$SIMULATOR" appearance light
+          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartUITests \
+            -resultBundlePath "$RUNNER_TEMP/ui.xcresult" 2>&1 | tee "$RUNNER_TEMP/out/ui.log" | grep -E "$SHOW"
+      - name: App tests in dark mode
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          TEST_RUNNER_APPEARANCE: dark
+        run: |
+          set -o pipefail
+          xcrun simctl ui "$SIMULATOR" appearance dark
+          xcodebuild test-without-building $XCODE -destination "$PHONE" -only-testing:ByheartUITests/ByheartUITests/testScreens \
+            -resultBundlePath "$RUNNER_TEMP/dark.xcresult" 2>&1 | tee "$RUNNER_TEMP/out/dark.log" | grep -E "$SHOW"
       - name: Collect screenshots and crash reports
         if: always()
         run: |

@@ -133,7 +133,7 @@ public extension View {
     /// Swaps the glass back button of iOS 26 for a plain blue chevron. Older versions already draw one.
     @ViewBuilder
     func flatBackButton() -> some View {
-        if #available(iOS 26.0, *), SwipeTrial.mode != "system" {
+        if #available(iOS 26.0, *) {
             navigationBarBackButtonHidden().toolbar { FlatToolbarItem(.topBarLeading) { BackButton() } }
         } else {
             self
@@ -159,70 +159,20 @@ private struct SwipeBack: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: Controller, context: Context) {}
 
     final class Controller: UIViewController, UIGestureRecognizerDelegate {
-        private var gates: [Gate] = []
-
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
-            guard let stack = navigationController, gates.isEmpty else { return }
-            for (name, gesture) in [("edge", stack.interactivePopGestureRecognizer), ("content", stack.interactiveContentPopGestureRecognizer)] {
-                guard let gesture else { NSLog("SWIPE no %@", name); continue }
-                let gate = Gate(name: name, stack: stack, original: gesture.delegate)
-                gates.append(gate)
-                gesture.addTarget(gate, action: #selector(Gate.report))
-                NSLog("SWIPE %@ delegate %@", name, String(describing: gesture.delegate))
-                if SwipeTrial.mode == "replace" { gesture.delegate = self }
-                if SwipeTrial.mode == "forward" { gesture.delegate = gate }
-            }
+            navigationController?.interactivePopGestureRecognizer?.delegate = self
+            navigationController?.interactiveContentPopGestureRecognizer?.delegate = self
         }
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-            Gate.allows(gesture, in: navigationController)
+            guard let stack = navigationController, stack.viewControllers.count > 1, stack.transitionCoordinator == nil else {
+                return false
+            }
+            guard let drag = gesture as? UIPanGestureRecognizer else { return true }
+            let speed = drag.velocity(in: drag.view)
+            return speed.x > abs(speed.y)
         }
-    }
-}
-
-enum SwipeTrial {
-    static let mode = ProcessInfo.processInfo.arguments.first { $0.hasPrefix("-swipe-") }?.dropFirst(7).description ?? "replace"
-}
-
-@available(iOS 26.0, *)
-private final class Gate: NSObject, UIGestureRecognizerDelegate {
-    let name: String
-    weak var stack: UINavigationController?
-    nonisolated(unsafe) weak var original: UIGestureRecognizerDelegate?
-
-    init(name: String, stack: UINavigationController, original: UIGestureRecognizerDelegate?) {
-        self.name = name
-        self.stack = stack
-        self.original = original
-    }
-
-    static func allows(_ gesture: UIGestureRecognizer, in stack: UINavigationController?) -> Bool {
-        guard let stack, stack.viewControllers.count > 1, stack.transitionCoordinator == nil else { return false }
-        guard let drag = gesture as? UIPanGestureRecognizer else { return true }
-        let speed = drag.velocity(in: drag.view)
-        return speed.x > abs(speed.y)
-    }
-
-    func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-        let answer = Self.allows(gesture, in: stack)
-        NSLog("SWIPE %@ should begin %d, Apple says %d", name, answer ? 1 : 0, original?.gestureRecognizerShouldBegin?(gesture) == true ? 1 : 0)
-        return answer
-    }
-
-    @objc func report(_ gesture: UIGestureRecognizer) {
-        guard gesture.state != .changed else { return }
-        let drag = gesture as? UIPanGestureRecognizer
-        NSLog("SWIPE %@ %@ state %ld x %.0f speed %.0f", SwipeTrial.mode, name, gesture.state.rawValue,
-              drag?.translation(in: drag?.view).x ?? -1, drag?.velocity(in: drag?.view).x ?? -1)
-    }
-
-    override func responds(to selector: Selector!) -> Bool {
-        super.responds(to: selector) || original?.responds(to: selector) == true
-    }
-
-    override func forwardingTarget(for selector: Selector!) -> Any? {
-        original?.responds(to: selector) == true ? original : super.forwardingTarget(for: selector)
     }
 }
 
