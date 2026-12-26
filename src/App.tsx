@@ -1,6 +1,6 @@
 import { Component, useEffect, useState, type ReactNode } from 'react'
 import { Stage } from './scene/Stage'
-import { useStore } from './store'
+import { camera, useStore } from './store'
 import { ActionRow } from './ui/ActionRow'
 import { Gallery } from './ui/Gallery'
 import { Picture } from './ui/Picture'
@@ -80,6 +80,8 @@ function useTheme() {
 function useKeys() {
   useEffect(() => {
     const steps: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+    const [spin, lean] = [Math.PI / 12, Math.PI / 24]
+    const orbits: Record<string, [number, number]> = { q: [-spin, 0], e: [spin, 0], w: [0, lean], s: [0, -lean] }
     const onKey = (e: KeyboardEvent) => {
       const s = useStore.getState()
       if (e.key === 'Escape') {
@@ -101,8 +103,8 @@ function useKeys() {
       } else if (key === 'r') s.rotate()
       else if (e.key === 'Delete' || e.key === 'Backspace') s.remove()
       else if (key === 'n') s.setNight(!s.room.night)
-      else if (key === 'q') s.turn(-1)
-      else if (key === 'e') s.turn(1)
+      else if (orbits[key]) camera.orbit(...orbits[key])
+      else if (key === '0') camera.home()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

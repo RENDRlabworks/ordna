@@ -4,7 +4,7 @@ import { DirectionalLight, HemisphereLight, PointLight, ShaderMaterial, Vector2,
 import { DEFS } from '../model/catalog'
 import { TILES } from '../model/types'
 import { useStore } from '../store'
-import { actors, displayItems, riseOf, smooth, world, yawNow } from './director'
+import { actors, displayItems, riseOf, smooth, world } from './director'
 import { moodAt } from './daylight'
 import { shadeColor, skyUniforms, studioUniforms } from './materials'
 
@@ -62,7 +62,7 @@ function Daylight() {
     L.color.copy(m.sun)
     L.intensity = m.sunPower
     // The key light travels with the camera, so shadows always fall towards the back corner.
-    const a = yawNow() - 0.45
+    const a = world.yaw - 0.45
     L.position.set(Math.sin(a) * 14, 14 * m.sunHeight, Math.cos(a) * 14)
     shadeColor.copy(m.shade)
     skyUniforms.uSkyTop.value.copy(m.skyTop)

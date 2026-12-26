@@ -22,7 +22,8 @@ It is a static Vite site, so Vercel needs no configuration.
 | Place | Tap a card, then a tile. Or pull the card up into the room | |
 | Move | Drag the item | Arrow keys |
 | Rotate, recolour, delete | Buttons above the tray | `R`, `Delete` |
-| Turn the room | Swipe an empty spot, or the corner buttons | `Q`, `E` |
+| Spin and tilt the room | Drag an empty spot any way you like. The corner buttons turn it a quarter | `Q`, `E` to spin, `W`, `S` to tilt |
+| Straighten up | Double tap an empty spot | `0` |
 | Zoom | Pinch, or scroll | |
 | Night | The switch at the top | `N` |
 | Undo | Arrow at the top | `Ctrl` or `Cmd` + `Z` |

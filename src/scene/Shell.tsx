@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { floorById, wallById, type Finish } from '../model/finishes'
 import { q4, SLAB, TILES, WALL_H, WALL_T } from '../model/types'
 import { useStore } from '../store'
-import { wallRise, world, yawNow } from './director'
+import { wallRise, world } from './director'
 import { finishMaterial, GROUND_SPREAD, gridTexture, groundTexture, seamTexture, shadeMaterial } from './materials'
 import { isTinted, kitFor, spanOf } from './surfaces'
 
@@ -90,15 +90,14 @@ function Wall({ k, W, panel, finish, skin }: { k: number; W: number; panel: Roun
   const shades = useMemo(() => [0, 1, 2, 3].map(() => shadeMaterial(seamTexture)), [])
 
   useFrame(() => {
-    const yaw = yawNow()
-    const up = wallRise(k, yaw)
+    const up = wallRise(k)
     group.current.visible = up > 0.01
     group.current.scale.y = Math.max(up, 0.001)
     const g = flat(grid.current)!
     g.opacity = world.gridWall * 0.26 * up
     grid.current.visible = g.opacity > 0.01
     // Seams darken only where the neighbouring wall is actually standing.
-    const amount = [up, up, up * wallRise(q4(k + 1), yaw), up * wallRise(q4(k - 1), yaw)]
+    const amount = [up, up, up * wallRise(q4(k + 1)), up * wallRise(q4(k - 1))]
     seams.current.forEach((m, i) => {
       const mat = flat(m)
       if (mat) mat.opacity = amount[i] * (i === 0 ? 0.26 : 0.14)

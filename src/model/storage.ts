@@ -1,6 +1,7 @@
 import { DEFS } from './catalog'
 import { FLOORS, WALLS } from './finishes'
-import type { Item, Room, SavedRoom } from './types'
+import { viewAt } from './placement'
+import { clampTilt, type Item, type Room, type SavedRoom } from './types'
 
 const ROOMS = 'ordna.rooms.v1'
 const CURRENT = 'ordna.current.v1'
@@ -23,12 +24,16 @@ export function cleanRoom<T extends Room>(raw: unknown): T | null {
   if (!['s', 'm', 'l'].includes(r.size)) return null
   const items = r.items.filter(cleanItem)
   const ids = new Set(items.map((i) => i.id))
+  const view = [0, 1, 2, 3].includes(r.view) ? r.view : 0
+  const { yaw: _yaw, tilt: _tilt, ...rest } = r
   return {
-    ...r,
+    ...(rest as T),
     name: typeof r.name === 'string' && r.name ? r.name : 'Room',
     wall: WALLS.some((w) => w.id === r.wall) ? r.wall : WALLS[0].id,
     floor: FLOORS.some((f) => f.id === r.floor) ? r.floor : FLOORS[0].id,
-    view: [0, 1, 2, 3].includes(r.view) ? r.view : 0,
+    view: num(r.yaw) ? viewAt(r.yaw, view) : view,
+    ...(num(r.yaw) && { yaw: r.yaw }),
+    ...(num(r.tilt) && { tilt: clampTilt(r.tilt) }),
     night: !!r.night,
     items: items.filter((i) => !i.on || (ids.has(i.on) && i.on !== i.id)),
   }

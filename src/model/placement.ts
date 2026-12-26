@@ -1,5 +1,5 @@
 import { DEFS, type ItemDef, type Top } from './catalog'
-import { q4, TILES, WALL_H, type Item, type Quarter, type RoomSize } from './types'
+import { homeYaw, q4, TILES, WALL_H, type Item, type Quarter, type RoomSize } from './types'
 
 const EPS = 0.02
 /** Wall items thinner than this can hang behind tall furniture. */
@@ -188,11 +188,28 @@ export function rotated(item: Item, items: Item[], size: RoomSize): Item | null 
   return null
 }
 
+const QUARTER = Math.PI / 2
+
+/**
+ * Which corner is at the back for a camera angle. It holds on to the current
+ * one for a few degrees past a wall, so resting side-on never flickers.
+ */
+export function viewAt(yaw: number, now?: Quarter): Quarter {
+  if (now !== undefined) {
+    const off = yaw - homeYaw(now)
+    if (Math.abs(off - Math.round(off / (Math.PI * 2)) * Math.PI * 2) <= QUARTER / 2 + 0.06) return now
+  }
+  return q4(Math.floor(yaw / QUARTER))
+}
+
+/** The wall the camera looks at most squarely. A corner view counts as its left wall. */
+export const squareTo = (yaw: number): Quarter => q4(Math.round((yaw - 0.02) / QUARTER))
+
 /** Which walls the camera can see. */
 export const visibleWalls = (view: Quarter): [Quarter, Quarter] => [view, q4(view + 1)]
 
 /** New furniture near a visible wall turns its back to it, otherwise it faces the camera. */
-export function faceRoom(def: ItemDef, x: number, z: number, size: RoomSize, view: Quarter): Quarter {
+export function faceRoom(def: ItemDef, x: number, z: number, size: RoomSize, view: Quarter, front = view): Quarter {
   const half = TILES[size] / 2
   const dist = (k: Quarter) => {
     const [nx, nz] = turnXZ(0, 1, k)
@@ -202,7 +219,7 @@ export function faceRoom(def: ItemDef, x: number, z: number, size: RoomSize, vie
   const [a, b] = walls.map(dist)
   const near = Math.min(a, b)
   if (near < def.size[1] / 2 + 1) return a <= b ? walls[0] : walls[1]
-  return walls[0]
+  return front
 }
 
 export function withChildren(id: string, items: Item[]): Set<string> {

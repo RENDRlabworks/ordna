@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import { DEFS, type Category } from './model/catalog'
-import { canPlace, indexItems, onFloor, onTop, onWall, resizeItems, rotated, settle, transformOf, withChildren } from './model/placement'
+import { canPlace, indexItems, onFloor, onTop, onWall, resizeItems, rotated, settle, squareTo, transformOf, visibleWalls, withChildren } from './model/placement'
 import { starterRoom } from './model/starters'
 import { firstTime, loadCurrent, loadRooms, loadTheme, saveCurrent, saveRooms, saveTheme, type ThemeChoice } from './model/storage'
-import { q4, uid, type Item, type Room, type RoomSize, type RoomType, type SavedRoom } from './model/types'
+import { homeYaw, q4, uid, type Item, type Quarter, type Room, type RoomSize, type RoomType, type SavedRoom } from './model/types'
 
 export type TrayTab = 'paint' | 'floor' | Exclude<Category, 'rugs'>
 
@@ -43,8 +43,6 @@ interface State {
   selected: string | null
   tab: TrayTab
   trayOpen: boolean
-  /** Total quarter turns, unbounded so the camera takes the short way round. */
-  turns: number
   toast: Toast | null
   theme: ThemeChoice
 
@@ -60,7 +58,8 @@ interface State {
   undo: () => void
   setFinish: (kind: 'wall' | 'floor', id: string) => void
   setSize: (size: RoomSize) => void
-  turn: (by: number) => void
+  /** Where the camera has got to. The scene reports it, since that is where it moves. */
+  look: (at: { view?: Quarter; yaw?: number; tilt?: number }) => void
   setNight: (night: boolean) => void
   setTab: (t: TrayTab) => void
   setTray: (open: boolean) => void
@@ -78,8 +77,14 @@ interface State {
   setTheme: (t: ThemeChoice) => void
 }
 
-/** Set by the scene: renders the current room to a small image. */
-export const camera = { thumb: (_room: Room): string => '' }
+/** Set by the scene: renders the current room to a small image, and moves the camera. */
+export const camera = {
+  thumb: (_room: Room): string => '',
+  /** Turns and leans by an angle in radians, from wherever it is now. */
+  orbit: (_yaw: number, _tilt = 0) => {},
+  /** Back to the nearest corner view, zoomed out. */
+  home: () => {},
+}
 
 const tabFor: Record<RoomType, TrayTab> = { bedroom: 'beds', living: 'seating', kitchen: 'kitchen', office: 'tables' }
 
@@ -114,7 +119,7 @@ export const useStore = create<State>()((set, get) => {
   const enter = (room: Room, extra: Partial<State> = {}) =>
     set((s) => ({
       room, epoch: s.epoch + 1, history: [], selected: null, armed: null, drag: null, dirty: false,
-      turns: room.view, trayOpen: true, tab: tabFor[room.type] ?? 'seating', ...extra,
+      trayOpen: true, tab: tabFor[room.type] ?? 'seating', ...extra,
     }))
 
   /** Leaving a room with unsaved work tucks it into the gallery instead of asking. */
@@ -136,7 +141,6 @@ export const useStore = create<State>()((set, get) => {
     selected: null,
     tab: resumed ? tabFor[resumed.type] ?? 'seating' : 'beds',
     trayOpen: true,
-    turns: resumed?.view ?? 0,
     toast: null,
     theme: loadTheme(),
 
@@ -199,8 +203,8 @@ export const useStore = create<State>()((set, get) => {
       if (item.wall !== undefined) next = onWall(item, item.wall, item.x + dx * 0.5, (item.h ?? 3) - dz * 0.25, room.size)
       else {
         // Screen-relative steps: turn them into world space for the current view.
-        const a = Math.PI / 4 + room.view * (Math.PI / 2)
-        const [wx, wz] = [Math.round(dx * Math.cos(a - Math.PI / 4) + dz * Math.sin(a - Math.PI / 4)), Math.round(-dx * Math.sin(a - Math.PI / 4) + dz * Math.cos(a - Math.PI / 4))]
+        const a = squareTo(room.yaw ?? homeYaw(room.view)) * (Math.PI / 2)
+        const [wx, wz] = [Math.round(dx * Math.cos(a) + dz * Math.sin(a)), Math.round(-dx * Math.sin(a) + dz * Math.cos(a))]
         const parent = item.on ? room.items.find((i) => i.id === item.on) : undefined
         if (parent) {
           const p = transformOf(parent, indexItems(room.items), room.size)
@@ -231,13 +235,14 @@ export const useStore = create<State>()((set, get) => {
       if (lost) say(lost === 1 ? 'One piece did not fit' : `${lost} pieces did not fit`, undo)
     },
 
-    turn: (by) =>
+    look: (at) =>
       set((s) => {
-        const turns = s.turns + by
-        const view = q4(turns)
-        const sel = s.room.items.find((i) => i.id === s.selected)
-        const hidden = sel?.wall !== undefined && sel.wall !== view && sel.wall !== q4(view + 1)
-        return { turns, room: { ...s.room, view }, selected: hidden ? null : s.selected, drag: null }
+        const room = { ...s.room, ...at }
+        if (room.view === s.room.view) return { room }
+        // Another wall has folded away, along with whatever hung on it.
+        const wall = s.room.items.find((i) => i.id === s.selected)?.wall
+        const hidden = wall !== undefined && !visibleWalls(room.view).includes(wall)
+        return { room, selected: hidden ? null : s.selected, drag: null }
       }),
 
     setNight: (night) =>

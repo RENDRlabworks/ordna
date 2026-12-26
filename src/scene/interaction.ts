@@ -1,9 +1,10 @@
 import { Plane, Raycaster, Vector2, Vector3 } from 'three'
 import { DEFS } from '../model/catalog'
-import { faceRoom, indexItems, onFloor, onTop, onWall, settle, topOf, transformOf, turnXZ, visibleWalls } from '../model/placement'
+import { faceRoom, indexItems, onFloor, onTop, onWall, settle, squareTo, topOf, transformOf, turnXZ, visibleWalls } from '../model/placement'
 import { q4, TILES, WALL_H, type Item, type Quarter } from '../model/types'
-import { useStore } from '../store'
-import { actors, parts, riseOf, stage, world } from './director'
+import { firstTime } from '../model/storage'
+import { camera, useStore } from '../store'
+import { actors, calm, clampPan, orbit, parts, pointCamera, riseOf, stage, stopOrbit, world } from './director'
 
 const ray = new Raycaster()
 const ndc = new Vector2()
@@ -129,7 +130,7 @@ function aimAt(item: Item, p: Point, tap: boolean): { item: Item; valid: boolean
   plane.set(UP, 0)
   if (!ray.ray.intersectPlane(plane, hit)) return null
   let r = item.r
-  if (tap && def.kind !== 'rug') r = faceRoom(def, hit.x, hit.z, size, room.view)
+  if (tap && def.kind !== 'rug') r = faceRoom(def, hit.x, hit.z, size, room.view, squareTo(world.yaw))
   else if (item.on) {
     const parent = byId.get(item.on)
     if (parent) r = q4(transformOf(parent, byId, size).r + item.r)
@@ -141,11 +142,18 @@ function aimAt(item: Item, p: Point, tap: boolean): { item: Item; valid: boolean
 
 type Mode =
   | { type: 'none' }
-  | { type: 'press'; id: string | null; from: Point }
+  | { type: 'press'; id: string | null; from: Point; time: number }
   | { type: 'move'; id: string; offset: Point }
   | { type: 'place' }
-  | { type: 'swipe'; from: Point }
+  /** `across` and `along` are how much the finger has moved lately, sideways and up or down. */
+  | { type: 'orbit'; from: Point; last: Point; time: number; across: number; along: number; leaning: boolean }
   | { type: 'pinch'; dist: number; zoom: number; mid: Point; panX: number; panY: number }
+
+/** Up and down drift to ignore, in pixels, so a sideways spin stays level. */
+const DRIFT = 14
+/** Two taps on an empty spot within this many milliseconds straighten the view. */
+const DOUBLE = 340
+let lastTap = { x: 0, y: 0, time: 0 }
 
 let mode: Mode = { type: 'none' }
 const fingers = new Map<number, Point>()
@@ -170,10 +178,11 @@ export function pointerDown(e: PointerEvent) {
   stage.el?.setPointerCapture?.(e.pointerId)
   const s = useStore.getState()
   if (s.setup) return
+  // Touching the room catches it mid-glide.
+  stopOrbit()
   if (fingers.size === 2) {
     const [a, b] = [...fingers.values()]
     if (mode.type === 'move' || mode.type === 'place') s.setDrag(null)
-    world.swipe = 0
     mode = { type: 'pinch', dist: gap(a, b), zoom: world.zoom, mid: midpoint(a, b), panX: world.panX, panY: world.panY }
     return
   }
@@ -181,7 +190,7 @@ export function pointerDown(e: PointerEvent) {
   if (s.armed) {
     mode = { type: 'place' }
     hover(p)
-  } else mode = { type: 'press', id: pick(p, e.pointerType === 'touch' ? 13 : 0), from: p }
+  } else mode = { type: 'press', id: pick(p, e.pointerType === 'touch' ? 13 : 0), from: p, time: e.timeStamp }
   stage.wake()
 }
 
@@ -211,7 +220,13 @@ export function pointerMove(e: PointerEvent) {
         s.select(item.id)
         if (stage.el) stage.el.style.cursor = 'grabbing'
         pointerMove(e)
-      } else mode = { type: 'swipe', from: p }
+      } else {
+        // Starts from where the finger went down, so a quick flick counts in full.
+        mode = { type: 'orbit', from: mode.from, last: mode.from, time: mode.time, across: 0, along: 0, leaning: false }
+        orbit.held = true
+        if (stage.el) stage.el.style.cursor = 'grabbing'
+        pointerMove(e)
+      }
       return
     }
     case 'move': {
@@ -222,11 +237,24 @@ export function pointerMove(e: PointerEvent) {
       if (at && !(s.drag && s.drag.valid === at.valid && sameSpot(s.drag.item, at.item))) s.setDrag({ ...at, fresh: false })
       return
     }
-    case 'swipe': {
-      const w = stage.el?.clientWidth ?? 400
-      const x = (p.x - mode.from.x) / Math.min(w, 560)
-      // Follows the finger, then resists past a quarter turn.
-      world.swipe = -Math.max(-1, Math.min(1, x)) * (Math.PI / 2)
+    case 'orbit': {
+      // The front of the room stays under the finger, like a turntable.
+      const radius = (world.tiles * Math.SQRT1_2) / unitsPerPixel()
+      const [dx, dy] = [p.x - mode.last.x, p.y - mode.last.y]
+      mode.across = mode.across * 0.85 + Math.abs(dx)
+      mode.along = mode.along * 0.85 + Math.abs(dy)
+      if (Math.abs(p.y - mode.from.y) > DRIFT && mode.along > mode.across * 0.6) mode.leaning = true
+      const by = -dx / radius
+      const lean = mode.leaning ? dy / radius : 0
+      pointCamera(world.yaw + by, world.tilt + lean)
+      const dt = Math.max(4, e.timeStamp - mode.time) / 1000
+      // Speed over roughly the last few hundredths of a second.
+      const fresh = 1 - Math.exp(-dt / 0.035)
+      orbit.spin += (by / dt - orbit.spin) * fresh
+      orbit.lean += (lean / dt - orbit.lean) * fresh
+      orbit.at = performance.now()
+      mode.last = p
+      mode.time = e.timeStamp
       stage.wake()
       return
     }
@@ -255,21 +283,28 @@ export function pointerUp(e: PointerEvent) {
   const cancelled = e.type === 'pointercancel'
   switch (was.type) {
     case 'press':
-      if (!cancelled && fingers.size === 0) s.select(was.id)
+      if (cancelled || fingers.size > 0) break
+      s.select(was.id)
+      if (was.id) break
+      if (e.timeStamp - lastTap.time < DOUBLE && gap(was.from, lastTap) < 28) {
+        camera.home()
+        lastTap.time = 0
+      } else lastTap = { ...was.from, time: e.timeStamp }
       break
     case 'place':
     case 'move':
       if (cancelled) s.setDrag(null)
       else s.drop()
       break
-    case 'swipe': {
-      const turned = world.swipe / (Math.PI / 2)
-      const by = Math.abs(turned) > 0.16 ? Math.sign(turned) : 0
-      // Hand the live offset over to the eased yaw so there is no jump.
-      world.yaw += world.swipe
-      world.swipe = 0
-      if (by) s.turn(by)
+    case 'orbit': {
+      // Let go while moving and it glides on. Stop first and it stays exactly there.
+      const still = calm || cancelled || e.timeStamp - was.time > 90
+      const [spin, lean] = still ? [0, 0] : [orbit.spin, orbit.lean]
+      stopOrbit()
+      orbit.spin = Math.max(-9, Math.min(9, spin))
+      orbit.lean = Math.max(-3, Math.min(3, lean))
       stage.wake()
+      if (firstTime('ordna.hint.spin')) s.say(`Double ${e.pointerType === 'touch' ? 'tap' : 'click'} an empty spot to straighten up`)
       break
     }
   }
@@ -282,12 +317,6 @@ const unitsPerPixel = () => {
 
 function zoomTo(z: number) {
   world.zoom = Math.min(2.6, Math.max(1, z))
-}
-
-function clampPan() {
-  const max = (world.zoom - 1) * world.tiles * 0.55
-  world.panX = Math.min(max, Math.max(-max, world.panX))
-  world.panY = Math.min(max, Math.max(-max, world.panY))
 }
 
 export function wheel(e: WheelEvent) {

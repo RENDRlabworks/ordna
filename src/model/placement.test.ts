@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG, DEFS, geometryFor } from './catalog'
-import { boxOf, canPlace, faceRoom, indexItems, onFloor, onTop, onWall, resizeItems, rotated, settle, transformOf, withChildren } from './placement'
+import { boxOf, canPlace, faceRoom, indexItems, onFloor, onTop, onWall, resizeItems, rotated, settle, squareTo, transformOf, viewAt, visibleWalls, withChildren } from './placement'
 import { STUFF } from './stuff'
 import { ROOM_TYPES, SIZES, starterRoom } from './starters'
-import type { Item, Quarter } from './types'
+import { cleanRoom } from './storage'
+import { homeYaw, type Item, type Quarter } from './types'
 
 const item = (def: string, id = def): Item => ({ id, def, v: 0, r: 0, x: 0, z: 0 })
 
@@ -99,6 +100,33 @@ describe('placement', () => {
     const tall = onFloor(item('wardrobe'), 0, -4, 'm')
     expect(canPlace(onWall(item('wallshelf'), 0, 0, 3, 'm'), [tall], 'm')).toBe(false)
     expect(canPlace(onWall(item('poster'), 0, 0, 3, 'm'), [tall], 'm')).toBe(true)
+  })
+
+  it('keeps the two walls behind the room standing at any angle', () => {
+    for (let deg = -720; deg <= 720; deg += 1) {
+      const yaw = (deg * Math.PI) / 180
+      // Standing walls are never far in front of the camera, and the squarest one always stands.
+      for (const k of visibleWalls(viewAt(yaw))) expect(Math.cos(yaw - (k * Math.PI) / 2), `${deg}`).toBeGreaterThan(-0.001)
+      expect(visibleWalls(viewAt(yaw)), `${deg}`).toContain(squareTo(yaw))
+    }
+    for (const q of [0, 1, 2, 3] as const) expect([viewAt(homeYaw(q)), squareTo(homeYaw(q))]).toEqual([q, q])
+  })
+
+  it('does not flicker between corners when resting side-on', () => {
+    const side = Math.PI / 2
+    expect(viewAt(side + 0.04, 0)).toBe(0)
+    expect(viewAt(side - 0.04, 1)).toBe(1)
+    expect(viewAt(side + 0.1, 0)).toBe(1)
+    expect(viewAt(-0.04, 0)).toBe(0)
+    expect(viewAt(Math.PI * 2 + 0.3, 0)).toBe(0)
+  })
+
+  it('remembers a free camera angle and ignores a broken one', () => {
+    const room = starterRoom('living', 'm')
+    expect(cleanRoom(room)).not.toHaveProperty('yaw')
+    expect(cleanRoom({ ...room, yaw: 2, tilt: 1 })).toMatchObject({ yaw: 2, tilt: 1, view: 1 })
+    expect(cleanRoom({ ...room, yaw: 'x', tilt: null })).not.toHaveProperty('tilt')
+    expect(cleanRoom({ ...room, yaw: 1, tilt: 9 })!.tilt).toBeLessThan(Math.PI / 2)
   })
 
   it('turns new furniture away from the nearest visible wall', () => {

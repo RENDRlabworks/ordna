@@ -1,21 +1,20 @@
 import type { CSSProperties } from 'react'
 import { DEFS } from '../model/catalog'
-import { useStore } from '../store'
+import { camera, useStore } from '../store'
 import { ChevronLeft, ChevronRight, CloseIcon, RotateIcon, TrashIcon } from './icons'
 
 /** The strip above the tray: turn the room, and whatever the piece in hand needs. */
 export function ActionRow() {
-  const turn = useStore((s) => s.turn)
   const armed = useStore((s) => s.armed)
   const selected = useStore((s) => s.selected)
   const trayOpen = useStore((s) => s.trayOpen)
   return (
     <div className="actions" data-tucked={!trayOpen}>
-      <button className="turn" onClick={() => turn(-1)} aria-label="Turn the room left"><ChevronLeft size={20} /></button>
+      <button className="turn" onClick={() => camera.orbit(-Math.PI / 2)} aria-label="Turn the room left"><ChevronLeft size={20} /></button>
       <div className="actions-mid">
         {armed ? <Hint def={armed.def} /> : selected ? <ItemBar key={selected} id={selected} /> : null}
       </div>
-      <button className="turn" onClick={() => turn(1)} aria-label="Turn the room right"><ChevronRight size={20} /></button>
+      <button className="turn" onClick={() => camera.orbit(Math.PI / 2)} aria-label="Turn the room right"><ChevronRight size={20} /></button>
     </div>
   )
 }

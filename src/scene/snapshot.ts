@@ -1,6 +1,8 @@
 import { DEFS } from '../model/catalog'
+import { visibleWalls } from '../model/placement'
+import type { Quarter } from '../model/types'
 import { useStore } from '../store'
-import { actors, frameFor, hold, poseCamera, stage, world, yawNow } from './director'
+import { actors, frameFor, hold, poseCamera, stage, world } from './director'
 import { outlines } from './materials'
 
 export type PictureTime = 'day' | 'night' | 'now'
@@ -12,12 +14,14 @@ export type PictureTime = 'day' | 'night' | 'now'
 export function capture(size: number, time: PictureTime, margin = 1.1): HTMLCanvasElement | null {
   const { gl, camera, el, advance } = stage
   if (!gl || !camera || !el || !advance) return null
-  const { t, gridFloor, gridWall } = world
+  const { t, gridFloor, gridWall, walls } = world
   const ratio = gl.getPixelRatio()
   const frozen = [...actors].map(([id, a]) => ({ id, glow: a.glow, age: a.age, lift: a.lift }))
   const lit = new Map(useStore.getState().room.items.map((i) => [i.id, !!DEFS[i.def].glow]))
 
   world.gridFloor = world.gridWall = 0
+  // A wall caught halfway counts as whichever it is becoming.
+  world.walls = walls.map((_, k) => (visibleWalls(useStore.getState().room.view).includes(k as Quarter) ? 1 : 0))
   if (time !== 'now') world.t = time === 'night' ? 1 : 0
   for (const [id, a] of actors) {
     a.age = 9
@@ -26,8 +30,8 @@ export function capture(size: number, time: PictureTime, margin = 1.1): HTMLCanv
   }
   outlines.forEach((m) => (m.visible = false))
 
-  const { scale, mid } = frameFor(world.tiles, size, size, 0, 0)
-  hold.pose = () => poseCamera(camera, yawNow(), scale * margin, size, size, mid)
+  const { scale, mid } = frameFor(world.tiles, size, size, 0, 0, world.tilt)
+  hold.pose = () => poseCamera(camera, world.yaw, world.tilt, scale * margin, size, size, mid)
   gl.setPixelRatio(1)
   gl.setSize(size, size, false)
   advance()
@@ -36,7 +40,7 @@ export function capture(size: number, time: PictureTime, margin = 1.1): HTMLCanv
   out.getContext('2d')!.drawImage(gl.domElement, 0, 0)
 
   hold.pose = null
-  Object.assign(world, { t, gridFloor, gridWall })
+  Object.assign(world, { t, gridFloor, gridWall, walls })
   for (const f of frozen) Object.assign(actors.get(f.id)!, { glow: f.glow, age: f.age, lift: f.lift })
   outlines.forEach((m) => (m.visible = true))
   gl.setPixelRatio(ratio)

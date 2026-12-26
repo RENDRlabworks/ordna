@@ -1,11 +1,11 @@
 import type { Group, Material, Mesh, MeshBasicMaterial, OrthographicCamera, Scene, Sprite, WebGLRenderer } from 'three'
 import { DEFS } from '../model/catalog'
-import { indexItems, topOf, turnXZ } from '../model/placement'
-import { SLAB, TILES, WALL_H, WALL_T, type Item, type Quarter, type Room } from '../model/types'
-import { useStore } from '../store'
+import { indexItems, topOf, turnXZ, viewAt, visibleWalls } from '../model/placement'
+import { clampTilt, HOME_TILT, homeYaw, SLAB, TILES, WALL_H, WALL_T, type Item, type Quarter, type Room } from '../model/types'
+import { camera as port, useStore } from '../store'
 
 /**
- * Everything that moves lives here, outside React: the camera yaw, the time of
+ * Everything that moves lives here, outside React: the camera, the time of
  * day, each item's displayed position and how lit it is. `step` advances it and
  * reports whether another frame is needed, so the canvas can sleep when idle.
  */
@@ -19,6 +19,7 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 export const DUSK_SECONDS = 2
 const DAWN_SECONDS = 1.6
 const DROP_SECONDS = 0.7
+const FOLD_SECONDS = 0.42
 
 export interface Actor {
   /** Position in the parent's frame, or world space for free-standing items. */
@@ -55,9 +56,11 @@ export const actors = new Map<string, Actor>()
 export const parts = new Map<string, Parts>()
 
 export const world = {
+  /** Camera angle round the room and above it. Both are free, nothing snaps. */
   yaw: Math.PI / 4,
-  /** Live yaw offset while a finger is swiping the room round. */
-  swipe: 0,
+  tilt: HOME_TILT,
+  /** How far each wall is standing, 0 to 1. */
+  walls: [1, 1, 0, 0],
   /** 0 is day, 1 is night. */
   t: 0,
   lightsOn: false,
@@ -77,11 +80,104 @@ export const stage: { gl?: WebGLRenderer; scene?: Scene; camera?: OrthographicCa
 /** While a picture is taken, the clock stands still and the camera poses. */
 export const hold: { pose: (() => void) | null } = { pose: null }
 
-export const ELEVATION = (35 * Math.PI) / 180
-export const yawNow = () => world.yaw + world.swipe
 /** 1 for walls behind the room, 0 for walls between it and the camera. */
-export function wallRise(k: number, yaw = yawNow()) {
-  return smooth(clamp01((Math.cos(yaw - (k * Math.PI) / 2) + 0.12) / 0.5))
+export const wallRise = (k: number) => smooth(world.walls[k])
+
+/** What is moving the camera: a finger, the glide after it, or a button. */
+export const orbit = {
+  held: false,
+  /** When the finger last moved. */
+  at: 0,
+  /** Radians a second, fading out after release. */
+  spin: 0,
+  lean: 0,
+  goal: null as { yaw: number; tilt: number; home: boolean } | null,
+  /** The resting angle has not been reported to the store yet. */
+  moved: false,
+}
+
+/** Points the camera. When zoomed in, it swings around whatever is in the middle of the screen. */
+export function pointCamera(yaw: number, tilt: number) {
+  const lean = clampTilt(tilt)
+  if (world.panX || world.panY) {
+    // The pan as a spot on the floor, then that spot as seen from the new angle.
+    const [c, s, near] = [Math.cos(world.yaw), Math.sin(world.yaw), -world.panY / Math.sin(world.tilt)]
+    const [x, z] = [world.panX * c + near * s, -world.panX * s + near * c]
+    world.panX = x * Math.cos(yaw) - z * Math.sin(yaw)
+    world.panY = -(x * Math.sin(yaw) + z * Math.cos(yaw)) * Math.sin(lean)
+    clampPan()
+  }
+  world.yaw = yaw
+  world.tilt = lean
+  orbit.moved = true
+}
+
+export function clampPan() {
+  const max = (world.zoom - 1) * world.tiles * 0.55
+  world.panX = Math.min(max, Math.max(-max, world.panX))
+  world.panY = Math.min(max, Math.max(-max, world.panY))
+}
+
+export function stopOrbit() {
+  orbit.held = false
+  orbit.spin = orbit.lean = 0
+  orbit.goal = null
+}
+
+port.orbit = (yaw, tilt = 0) => {
+  const from = orbit.goal ?? world
+  const goal = { yaw: from.yaw + yaw, tilt: clampTilt(from.tilt + tilt), home: false }
+  stopOrbit()
+  orbit.goal = goal
+  stage.wake()
+}
+port.home = () => {
+  stopOrbit()
+  orbit.goal = { yaw: nearestAngle(world.yaw, homeYaw(viewAt(world.yaw))), tilt: HOME_TILT, home: true }
+  stage.wake()
+}
+
+/** Moves the camera and folds the walls. Returns true while anything is still moving. */
+function swing(dt: number, view: Quarter): boolean {
+  let busy = false
+  if (orbit.held) busy = performance.now() - orbit.at < 140
+  else if (orbit.goal) {
+    const { yaw, tilt, home } = orbit.goal
+    const near = (from: number, to: number) => (calm ? to : approach(from, to, 5.2, dt))
+    if (home) {
+      world.zoom = near(world.zoom, 1)
+      world.panX = near(world.panX, 0)
+      world.panY = near(world.panY, 0)
+    }
+    pointCamera(near(world.yaw, yaw), near(world.tilt, tilt))
+    if (world.yaw === yaw && world.tilt === tilt && (!home || world.zoom === 1)) orbit.goal = null
+    busy = true
+  } else if (orbit.spin || orbit.lean) {
+    pointCamera(world.yaw + orbit.spin * dt, world.tilt + orbit.lean * dt)
+    const fade = Math.exp(-3.4 * dt)
+    orbit.spin = Math.abs(orbit.spin) < 0.03 ? 0 : orbit.spin * fade
+    orbit.lean = Math.abs(orbit.lean) < 0.03 ? 0 : orbit.lean * fade
+    busy = true
+  }
+
+  const now = viewAt(world.yaw, view)
+  if (now !== view) useStore.getState().look({ view: now })
+  const standing = visibleWalls(now)
+  for (const k of [0, 1, 2, 3] as const) {
+    const to = standing.includes(k) ? 1 : 0
+    if (world.walls[k] === to) continue
+    const by = calm ? 1 : dt / FOLD_SECONDS
+    world.walls[k] = to ? Math.min(1, world.walls[k] + by) : Math.max(0, world.walls[k] - by)
+    busy = true
+  }
+
+  if (!busy && !orbit.held && orbit.moved) {
+    orbit.moved = false
+    // A full circle is no turn at all.
+    world.yaw -= Math.floor(world.yaw / (Math.PI * 2)) * Math.PI * 2
+    useStore.getState().look({ yaw: world.yaw, tilt: world.tilt })
+  }
+  return busy
 }
 
 const approach = (from: number, to: number, rate: number, dt: number) => {
@@ -107,7 +203,7 @@ const GLOW_ORDER = { lamp: 0, string: 1, screen: 2 } as const
 
 /** Queues every light: lamps first, then string lights, then screens, left to right on screen. */
 export function scheduleLights(items: Item[], delay: number) {
-  const yaw = yawNow()
+  const { yaw } = world
   const [rx, rz] = [Math.cos(yaw), -Math.sin(yaw)]
   const lit = items
     .filter((i) => DEFS[i.def].glow)
@@ -152,9 +248,9 @@ export function step(dt: number, viewport: { w: number; h: number }): boolean {
     return false
   }
   const s = useStore.getState()
-  const { room, drag, turns } = s
+  const { room, drag } = s
   let busy = false
-  const ease = (key: 'yaw' | 'tiles' | 'inset' | 'insetTop' | 'gridFloor' | 'gridWall' | 'zoom' | 'panX' | 'panY', to: number, rate: number) => {
+  const ease = (key: 'tiles' | 'inset' | 'insetTop' | 'gridFloor' | 'gridWall', to: number, rate: number) => {
     const was = world[key]
     if (was === to) return
     world[key] = calm ? to : approach(was, to, rate, dt)
@@ -168,11 +264,14 @@ export function step(dt: number, viewport: { w: number; h: number }): boolean {
     actors.clear()
     world.zoom = 1
     world.panX = world.panY = 0
+    stopOrbit()
+    orbit.moved = false
+    world.yaw = room.yaw ?? homeYaw(room.view)
+    world.tilt = room.tilt ?? HOME_TILT
+    world.walls = [0, 1, 2, 3].map((k) => (visibleWalls(room.view).includes(k as Quarter) ? 1 : 0))
   }
-  const aim = Math.PI / 4 + (turns * Math.PI) / 2
-  if (fresh) world.yaw = aim
+  if (swing(dt, room.view)) busy = true
 
-  ease('yaw', aim, 5.2)
   ease('tiles', TILES[room.size], 5)
   if (world.inset === 0) world.inset = s.trayOpen || s.setup ? insets.bottom : insets.tucked
   ease('insetTop', isShort(viewport.h) ? 14 : s.setup ? 34 : insets.top, 4)
@@ -356,15 +455,21 @@ function applyActors() {
   }
 }
 
-/** Fits the room between the top bar and the tray, looking down at a fixed isometric angle. */
-export function frameFor(tiles: number, w: number, h: number, top: number, bottom: number) {
+/**
+ * Fits the room between the top bar and the tray. It allows for the widest
+ * angle and never closes in for a low one, so the room keeps its size as it spins.
+ */
+export function frameFor(tiles: number, w: number, h: number, top: number, bottom: number, tilt: number) {
   const W = tiles + WALL_T * 2
-  const [ce, se] = [Math.cos(ELEVATION), Math.sin(ELEVATION)]
-  const up = WALL_H * ce + (W / Math.SQRT2) * se
-  const down = (W / Math.SQRT2) * se + SLAB * ce
+  const reach = (t: number) => {
+    const floor = (W / Math.SQRT2) * Math.sin(t)
+    return [WALL_H * Math.cos(t) + floor, floor + SLAB * Math.cos(t)]
+  }
+  const [up, down] = reach(tilt)
+  const [homeUp, homeDown] = reach(HOME_TILT)
   const wide = W * Math.SQRT2
   const freeH = Math.max(160, h - top - bottom)
-  const scale = Math.max((wide * 1.045) / w, ((up + down) * 1.04) / freeH)
+  const scale = Math.max((wide * 1.045) / w, (Math.max(up + down, homeUp + homeDown) * 1.04) / freeH)
   // World height that should sit in the middle of the free area.
   const mid = (up - down) / 2
   const shift = ((top - bottom) / 2) * scale
@@ -374,11 +479,11 @@ export function frameFor(tiles: number, w: number, h: number, top: number, botto
 function aimCamera({ w, h }: { w: number; h: number }) {
   const cam = stage.camera
   if (!cam) return
-  const { scale, mid } = frameFor(world.tiles, w, h, world.insetTop, isShort(h) && !useStore.getState().setup ? world.inset - Math.min(60, world.inset) : world.inset)
-  poseCamera(cam, yawNow(), scale / world.zoom, w, h, mid, world.panX, world.panY)
+  const { scale, mid } = frameFor(world.tiles, w, h, world.insetTop, isShort(h) && !useStore.getState().setup ? world.inset - Math.min(60, world.inset) : world.inset, world.tilt)
+  poseCamera(cam, world.yaw, world.tilt, scale / world.zoom, w, h, mid, world.panX, world.panY)
 }
 
-export function poseCamera(cam: OrthographicCamera, yaw: number, scale: number, w: number, h: number, mid: number, panX = 0, panY = 0) {
+export function poseCamera(cam: OrthographicCamera, yaw: number, tilt: number, scale: number, w: number, h: number, mid: number, panX = 0, panY = 0) {
   cam.left = (-w / 2) * scale + panX
   cam.right = (w / 2) * scale + panX
   cam.top = (h / 2) * scale + mid + panY
@@ -386,7 +491,7 @@ export function poseCamera(cam: OrthographicCamera, yaw: number, scale: number, 
   cam.near = 0.1
   cam.far = 120
   const D = 50
-  cam.position.set(Math.sin(yaw) * Math.cos(ELEVATION) * D, Math.sin(ELEVATION) * D, Math.cos(yaw) * Math.cos(ELEVATION) * D)
+  cam.position.set(Math.sin(yaw) * Math.cos(tilt) * D, Math.sin(tilt) * D, Math.cos(yaw) * Math.cos(tilt) * D)
   cam.lookAt(0, 0, 0)
   cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
