@@ -243,7 +243,7 @@ export function pointerMove(e: PointerEvent) {
       const [dx, dy] = [p.x - mode.last.x, p.y - mode.last.y]
       mode.across = mode.across * 0.85 + Math.abs(dx)
       mode.along = mode.along * 0.85 + Math.abs(dy)
-      if (Math.abs(p.y - mode.from.y) > DRIFT && mode.along > mode.across * 0.6) mode.leaning = true
+      if (Math.abs(p.y - mode.from.y) > DRIFT && mode.along > mode.across * 0.3) mode.leaning = true
       const by = -dx / radius
       const lean = mode.leaning ? dy / radius : 0
       pointCamera(world.yaw + by, world.tilt + lean)
