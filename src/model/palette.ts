@@ -1,31 +1,41 @@
+/** Materials rather than colours: woods, plaster, cloth, leather, stone and metal. */
 export const C = {
-  milk: '#FCF6EC',
-  cream: '#F6E9D8',
-  oat: '#E9D8C1',
-  sand: '#DCC4A5',
-  birch: '#E6C8A2',
-  oak: '#D2A679',
-  walnut: '#9E765D',
-  cocoa: '#785A4E',
-  peach: '#F2B493',
-  blush: '#EFC2BA',
-  rose: '#DE9F9B',
-  clay: '#CE8C6E',
-  butter: '#F3DB9B',
-  honey: '#E8BD72',
-  sage: '#AEC3A2',
-  moss: '#8BA784',
-  mint: '#BBDACA',
-  sky: '#ACC9DC',
-  dusk: '#8EA7C5',
-  lilac: '#C9BDE0',
-  plum: '#9A87B3',
-  ink: '#575064',
-  slate: '#8A8599',
-  leaf: '#8BB283',
-  leafLight: '#A8C898',
-  fern: '#6D9A76',
+  chalk: '#EDE8DE',
+  bone: '#E0D7C7',
+  linen: '#D2C6B4',
+  flax: '#BCAC95',
+  stone: '#A39A8D',
+  graphite: '#57534E',
+  soot: '#2F2C2A',
+
+  ash: '#D9C3A0',
+  oak: '#C39E71',
+  walnut: '#7D5740',
+  smoked: '#4F3A2E',
+
+  olive: '#80805C',
+  lichen: '#A5A78E',
+  forest: '#44564A',
+  ink: '#39465A',
+  slate: '#74828C',
+  mist: '#B3BDC0',
+  tobacco: '#9C6540',
+  rust: '#A65A3C',
+  clay: '#BD8163',
+  plaster: '#D2B29E',
+  ochre: '#BF9147',
+  oxblood: '#6F3533',
+
+  brass: '#B39258',
+  steel: '#A7A8A5',
+  black: '#33302D',
+
+  leaf: '#5D7350',
+  leafDark: '#435A40',
+  leafPale: '#8E9C78',
+  soil: '#43352B',
 } as const
 
-export const WARM = '#FFBF84'
-export const AMBER = '#FFB068'
+/** Lamp light at about 2700 kelvin. */
+export const WARM = '#FFC48E'
+export const AMBER = '#FFB676'

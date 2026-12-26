@@ -44,10 +44,10 @@ export function Picture() {
 
   return (
     <div className="sheet-wrap" onClick={(e) => e.target === e.currentTarget && setOverlay(null)}>
-      <section className="sheet" role="dialog" aria-modal="true" aria-label="Take a picture">
+      <section className="sheet" role="dialog" aria-modal="true" aria-label="Picture">
         <div className="setup-head">
-          <h1>Take a picture</h1>
-          <button className="round flat" onClick={() => setOverlay(null)} aria-label="Close"><CloseIcon /></button>
+          <h1>Picture</h1>
+          <button className="btn plain" onClick={() => setOverlay(null)} aria-label="Close"><CloseIcon /></button>
         </div>
         <div className="preview" data-time={time}>
           {views && <><img src={views.day} alt="Your room by day" /><img src={views.night} alt="Your room at night" className="after" /></>}

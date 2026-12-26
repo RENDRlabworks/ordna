@@ -13,15 +13,15 @@ export function Setup() {
   return (
     <section className="setup" ref={ref} aria-label="New room">
       <div className="setup-head">
-        <h1>{canCancel ? 'New room' : 'Let’s make a room'}</h1>
-        {canCancel && <button className="round flat" onClick={cancelSetup} aria-label="Cancel"><CloseIcon /></button>}
+        <h1>New room</h1>
+        {canCancel && <button className="btn plain" onClick={cancelSetup} aria-label="Cancel"><CloseIcon /></button>}
       </div>
       <div className="types" role="radiogroup" aria-label="Room type">
         {ROOM_TYPES.map((t) => {
           const Icon = TypeIcons[t.id]
           return (
             <button key={t.id} role="radio" aria-checked={type === t.id} onClick={() => type !== t.id && previewSetup(t.id, size)}>
-              <Icon size={26} />
+              <Icon size={22} />
               {t.name}
             </button>
           )

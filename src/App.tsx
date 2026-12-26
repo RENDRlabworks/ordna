@@ -66,7 +66,9 @@ function useTheme() {
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'auto' && media.matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-      const bar = overlay ? (dark ? '#201b28' : '#fbf3ea') : night ? '#15153a' : '#fbd3bc'
+      // Over a night room the controls go dark too, whatever the theme.
+      document.documentElement.toggleAttribute('data-night', night && !overlay)
+      const bar = overlay ? (dark ? '#1e1d18' : '#e8e2d6') : night ? '#131416' : '#d8d0c2'
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', bar)
     }
     apply()

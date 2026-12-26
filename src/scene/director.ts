@@ -75,7 +75,7 @@ export const world = {
 export const stage: { gl?: WebGLRenderer; scene?: Scene; camera?: OrthographicCamera; el?: HTMLElement; advance?: () => void; wake: () => void } = { wake: () => {} }
 
 /** While a picture is taken, the clock stands still and the camera poses. */
-export const hold: { pose: (() => void) | null; starScale: number } = { pose: null, starScale: 1 }
+export const hold: { pose: (() => void) | null } = { pose: null }
 
 export const ELEVATION = (35 * Math.PI) / 180
 export const yawNow = () => world.yaw + world.swipe
@@ -374,7 +374,7 @@ export function frameFor(tiles: number, w: number, h: number, top: number, botto
 function aimCamera({ w, h }: { w: number; h: number }) {
   const cam = stage.camera
   if (!cam) return
-  const { scale, mid } = frameFor(world.tiles, w, h, world.insetTop, isShort(h) ? world.inset - Math.min(60, world.inset) : world.inset)
+  const { scale, mid } = frameFor(world.tiles, w, h, world.insetTop, isShort(h) && !useStore.getState().setup ? world.inset - Math.min(60, world.inset) : world.inset)
   poseCamera(cam, yawNow(), scale / world.zoom, w, h, mid, world.panX, world.panY)
 }
 
