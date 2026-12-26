@@ -99,7 +99,8 @@ final class ByheartUITests: XCTestCase {
         app.buttons["save"].tap()
         XCTAssertTrue(app.staticTexts["Read this one every January. Updated."].waitForExistence(timeout: 5), "The cursor was not at the end")
         app.buttons["Copy"].tap()
-        XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 2))
+        // The simulator's clipboard can take several seconds to answer the first time.
+        XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 15))
         app.buttons["Delete"].tap()
         XCTAssertTrue(app.buttons["confirm"].waitForExistence(timeout: 5))
         snap("confirm")
