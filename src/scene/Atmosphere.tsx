@@ -6,7 +6,7 @@ import { TILES } from '../model/types'
 import { useStore } from '../store'
 import { actors, displayItems, riseOf, smooth, world, yawNow } from './director'
 import { moodAt } from './daylight'
-import { shadeColor, skyUniforms } from './materials'
+import { shadeColor, skyUniforms, studioUniforms } from './materials'
 
 /** The plain studio gradient the room stands in, which follows the time of day. */
 function Backdrop() {
@@ -67,6 +67,8 @@ function Daylight() {
     shadeColor.copy(m.shade)
     skyUniforms.uSkyTop.value.copy(m.skyTop)
     skyUniforms.uSkyLow.value.copy(m.skyLow)
+    studioUniforms.uKey.value.copy(m.key)
+    studioUniforms.uFill.value.copy(m.fill)
   })
 
   return (

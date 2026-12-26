@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { CATALOG, type ItemDef } from '../model/catalog'
-import { FLOORS, swatchFor, WALLS } from '../model/finishes'
+import { FLOORS, WALLS, type Finish } from '../model/finishes'
 import { SIZES } from '../model/starters'
 import { insets, stage } from '../scene/director'
 import { carryFromTray } from '../scene/interaction'
 import { useStore, type TrayTab } from '../store'
 import { ChevronDown, ChevronUp } from './icons'
-import { peekThumb, requestThumb } from './thumbs'
+import { finishKey, itemKey, peekThumb, requestFinish, requestItem } from './thumbs'
 
 const TABS: { id: TrayTab; name: string }[] = [
   { id: 'paint', name: 'Room' },
@@ -89,13 +89,13 @@ const list = (cat: ItemDef['cat']) => CATALOG.filter((d) => d.cat === cat).map((
 function ItemCard({ def }: { def: ItemDef }) {
   const armed = useStore((s) => s.armed?.def === def.id)
   const arm = useStore((s) => s.arm)
-  const [thumb, setThumb] = useState(() => peekThumb(def.id, 0))
+  const [thumb, setThumb] = useState(() => peekThumb(itemKey(def.id)))
   const press = useRef<{ x: number; y: number } | null>(null)
   const carried = useRef(false)
 
   useEffect(() => {
     let live = true
-    requestThumb(def.id, 0, (url) => live && setThumb(url))
+    requestItem(def.id, 0, (url) => live && setThumb(url))
     return () => { live = false }
   }, [def.id])
 
@@ -137,10 +137,19 @@ function FinishCards({ kind }: { kind: 'wall' | 'floor' }) {
   const current = useStore((s) => s.room[kind])
   const setFinish = useStore((s) => s.setFinish)
   return (kind === 'wall' ? WALLS : FLOORS).map((f) => (
-    <Pick key={f.id} name={f.name} on={current === f.id} onClick={() => setFinish(kind, f.id)}>
-      <span className="swatch" style={{ backgroundImage: `url(${swatchFor(kind, f)})` }} />
-    </Pick>
+    <Pick key={f.id} name={f.name} on={current === f.id} onClick={() => setFinish(kind, f.id)}><Swatch finish={f} /></Pick>
   ))
+}
+
+/** Starts as the plain colour, then shows the real material once it has been rendered. */
+function Swatch({ finish }: { finish: Finish }) {
+  const [url, setUrl] = useState(() => peekThumb(finishKey(finish)))
+  useEffect(() => {
+    let live = true
+    requestFinish(finish, (u) => live && setUrl(u))
+    return () => { live = false }
+  }, [finish])
+  return <span className="swatch" style={{ backgroundColor: finish.base, backgroundImage: url && `url(${url})` }} />
 }
 
 function SizeCards() {

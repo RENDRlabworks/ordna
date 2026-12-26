@@ -10,11 +10,16 @@ import { outlineGap, outlineRing } from './materials'
 import { Pieces } from './Pieces'
 import { Shell } from './Shell'
 import { thumbnail } from './snapshot'
+import { kitFor } from './surfaces'
 
 const camera = new OrthographicCamera()
 ;(camera as OrthographicCamera & { manual: boolean }).manual = true
 stage.camera = camera
 thumbPort.thumb = thumbnail
+
+/** Below this many frames a second, movement is drawn a little softer. */
+const SMOOTH = 42
+const SOFTER = [1, 0.75, 0.55]
 
 /** Runs the director each frame and asks for another only while something moves. */
 function Director() {
@@ -22,17 +27,22 @@ function Director() {
   const invalidate = useThree((s) => s.invalidate)
   const last = useRef(0)
   const idle = useRef(true)
+  const pace = useRef({ frame: 1 / 60, count: 0, level: 0 })
 
   useLayoutEffect(() => {
     const { gl, scene, advance } = get()
     Object.assign(stage, { gl, scene, wake: () => invalidate(), advance: () => advance(performance.now()) })
     const wake = () => invalidate()
-    // Phones may drop the graphics context in the background: redraw once it is back.
-    gl.domElement.addEventListener('webglcontextrestored', wake)
+    // Phones may drop the graphics context in the background: repaint the materials and redraw once it is back.
+    const revive = () => {
+      kitFor(gl).repaint()
+      invalidate()
+    }
+    gl.domElement.addEventListener('webglcontextrestored', revive)
     const off = useStore.subscribe(wake)
     return () => {
       off()
-      gl.domElement.removeEventListener('webglcontextrestored', wake)
+      gl.domElement.removeEventListener('webglcontextrestored', revive)
     }
   }, [get, invalidate])
 
@@ -41,12 +51,26 @@ function Director() {
     // After a rest the clock restarts, so nothing jumps ahead.
     const dt = idle.current ? 1 / 60 : Math.min(1 / 15, (now - last.current) / 1000)
     last.current = now
+    const p = pace.current
+    if (idle.current) p.count = 0
+    else {
+      p.frame += (dt - p.frame) * 0.1
+      if (++p.count > 24 && p.frame > 1 / SMOOTH && p.level < SOFTER.length - 1) {
+        p.level++
+        p.count = 0
+        p.frame = 1 / 60
+      }
+    }
     const busy = step(dt, { w: size.width, h: size.height })
     if (hold.pose) return
     const px = (camera.right - camera.left) / size.width
     outlineGap.uniforms.uWidth.value = px * 1.3
     outlineRing.uniforms.uWidth.value = px * 2.9
     idle.current = !busy
+    // Slower phones trade sharpness for smoothness while things move, and get it back at rest.
+    const full = Math.min(2, Math.max(1, window.devicePixelRatio))
+    const dpr = busy ? Math.max(1, full * SOFTER[p.level]) : full
+    if (get().viewport.dpr !== dpr) get().setDpr(dpr)
     if (busy) invalidate()
   }, -1)
   return null

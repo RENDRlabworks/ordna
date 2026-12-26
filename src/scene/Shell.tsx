@@ -1,41 +1,38 @@
-import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import { CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, RepeatWrapping, SRGBColorSpace, type Texture } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { Group, Mesh, MeshBasicMaterial, RepeatWrapping, type Material, type Texture } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { floorById, paintFinish, wallById, type Finish } from '../model/finishes'
+import { floorById, wallById, type Finish } from '../model/finishes'
 import { q4, SLAB, TILES, WALL_H, WALL_T } from '../model/types'
 import { useStore } from '../store'
 import { wallRise, world, yawNow } from './director'
-import { GROUND_SPREAD, gridTexture, groundTexture, seamTexture, shadeMaterial } from './materials'
+import { finishMaterial, GROUND_SPREAD, gridTexture, groundTexture, seamTexture, shadeMaterial } from './materials'
+import { isTinted, kitFor, spanOf } from './surfaces'
 
-const textures = new Map<string, Texture>()
-
-function finishTexture(f: Finish, w: number, h: number): Texture | null {
-  if (!f.draw) return null
-  const key = `${f.id}:${w}:${h}`
-  let t = textures.get(key)
-  if (!t) {
-    t = new CanvasTexture(paintFinish(f, (f.tiles ?? 1) > 2 ? 1024 : 512))
-    t.colorSpace = SRGBColorSpace
-    t.wrapS = t.wrapT = RepeatWrapping
-    t.anisotropy = 8
-    t.repeat.set(w / (f.tiles ?? 1), h / (f.tiles ?? 1))
-    textures.set(key, t)
-  }
-  return t
-}
+const grids = new Map<string, Texture>()
 
 function tiled(w: number, h: number): Texture {
-  const key = `grid:${w}:${h}`
-  let t = textures.get(key)
+  const key = `${w}:${h}`
+  let t = grids.get(key)
   if (!t) {
     t = gridTexture.clone()
     t.wrapS = t.wrapT = RepeatWrapping
     t.repeat.set(w, h)
     t.anisotropy = 4
-    textures.set(key, t)
+    grids.set(key, t)
   }
   return t
+}
+
+/** The material for a finish spread over a given area, remade only when one of those changes. */
+function useFinish(f: Finish, w: number, h: number) {
+  const kit = kitFor(useThree((s) => s.gl))
+  // Asked for on every render, so surfaces in use are never the ones cleared from memory.
+  const map = kit.finish(f.surface)
+  const span = spanOf(f.surface)
+  const material = useMemo(() => finishMaterial(map, isTinted(f.surface) ? f.base : '#ffffff', [w / span, h / span]), [map, f, span, w, h])
+  useEffect(() => () => material.dispose(), [material])
+  return material
 }
 
 const flat = (m: Mesh | null) => m?.material as MeshBasicMaterial | undefined
@@ -50,8 +47,8 @@ export function Shell() {
 
   const slab = useMemo(() => new RoundedBoxGeometry(outer, SLAB, outer, 1, 0.02), [outer])
   const panel = useMemo(() => new RoundedBoxGeometry(outer, WALL_H, WALL_T, 1, 0.012), [outer])
-  const wallMap = finishTexture(wall, W, WALL_H)
-  const floorMap = finishTexture(floor, W, W)
+  const wallSkin = useFinish(wall, W, WALL_H)
+  const floorSkin = useFinish(floor, W, W)
   const grid = useRef<Mesh>(null)
   const under = useMemo(() => Object.assign(shadeMaterial(groundTexture), { opacity: 0.4 }), [])
 
@@ -69,29 +66,27 @@ export function Shell() {
         <planeGeometry />
       </mesh>
       <mesh geometry={slab} position={[0, -SLAB / 2 - 0.012, 0]} receiveShadow>
-        <meshLambertMaterial color={floor.trim} />
+        <meshStandardMaterial color={floor.trim} roughness={0.8} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={floorSkin}>
         <planeGeometry args={[W, W]} />
-        <meshLambertMaterial key={floor.id + size} map={floorMap} color={floorMap ? '#ffffff' : floor.base} />
       </mesh>
       <mesh ref={grid} position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
         <planeGeometry args={[W, W]} />
         <meshBasicMaterial key={size} map={tiled(W, W)} transparent opacity={0} depthWrite={false} toneMapped={false} />
       </mesh>
       {[0, 1, 2, 3].map((k) => (
-        <Wall key={k} k={k} W={W} panel={panel} finish={wall} map={wallMap} />
+        <Wall key={k} k={k} W={W} panel={panel} finish={wall} skin={wallSkin} />
       ))}
     </group>
   )
 }
 
-function Wall({ k, W, panel, finish, map }: { k: number; W: number; panel: RoundedBoxGeometry; finish: Finish; map: Texture | null }) {
+function Wall({ k, W, panel, finish, skin }: { k: number; W: number; panel: RoundedBoxGeometry; finish: Finish; skin: Material }) {
   const group = useRef<Group>(null!)
   const grid = useRef<Mesh>(null!)
   const seams = useRef<(Mesh | null)[]>([])
   const inner = -W / 2
-  const material = useMemo(() => new MeshLambertMaterial(), [])
   const shades = useMemo(() => [0, 1, 2, 3].map(() => shadeMaterial(seamTexture)), [])
 
   useFrame(() => {
@@ -119,14 +114,15 @@ function Wall({ k, W, panel, finish, map }: { k: number; W: number; panel: Round
   return (
     <group rotation={[0, (k * Math.PI) / 2, 0]}>
       <group ref={group}>
-        <mesh geometry={panel} position={[0, WALL_H / 2, inner - WALL_T / 2 - 0.004]} material={material} material-color={finish.trim} receiveShadow />
-        <mesh position={[0, WALL_H / 2 - 0.03, inner]} receiveShadow>
+        <mesh geometry={panel} position={[0, WALL_H / 2, inner - WALL_T / 2 - 0.004]} receiveShadow>
+          <meshStandardMaterial color={finish.trim} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, WALL_H / 2 - 0.03, inner]} receiveShadow material={skin}>
           <planeGeometry args={[W, WALL_H - 0.06]} />
-          <meshLambertMaterial key={finish.id + W} map={map} color={map ? '#ffffff' : finish.base} />
         </mesh>
         <mesh position={[0, 0.1, inner + 0.02]} receiveShadow>
           <boxGeometry args={[W, 0.2, 0.04]} />
-          <meshLambertMaterial color={finish.trim} />
+          <meshStandardMaterial color={finish.trim} roughness={0.5} />
         </mesh>
         <mesh ref={grid} position={[0, WALL_H / 2, inner + 0.012]} renderOrder={4}>
           <planeGeometry args={[W, WALL_H]} />

@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three'
 import { Builder } from './builder'
 import { AMBER, C, WARM } from './palette'
+import { MARBLE, SCREEN, TRAVERTINE } from './stuff'
 
 export type Category =
   | 'seating' | 'beds' | 'tables' | 'storage' | 'lights' | 'plants' | 'wall' | 'kitchen' | 'small' | 'rugs'
@@ -72,11 +73,11 @@ const legs = (b: Builder, w: number, d: number, h: number, z: number, color: str
 
 /** Dark reveal behind a set of fronts, which draws the thin shadow line between them. */
 const reveal = (b: Builder, w: number, h: number, x: number, y: number, z: number) =>
-  b.box(w, h, 0.02, x, y, z, C.soot, { r: 0 })
+  b.box(w, h, 0.02, x, y, z, C.soot, { r: 0, m: 'matte' })
 
 const lamp = (at: [number, number, number], power = 9, reach = 6, halo = 1.3): Emitter => ({ at, color: WARM, power, reach, halo })
-const SHADE = { glow: '#F2B984', power: 0.8 }
-const INSIDE = { glow: '#FFE0B8', power: 1.15 }
+const SHADE = { glow: '#F2B984', power: 0.8, m: 'linen' } as const
+const INSIDE = { glow: '#FFE0B8', power: 1.15, m: 'linen' } as const
 
 const seating: ItemDef[] = [
   {
@@ -84,6 +85,7 @@ const seating: ItemDef[] = [
     variants: [v('Olive', C.olive, C.linen, C.black), v('Tobacco', C.tobacco, C.bone, C.black), v('Ink', C.ink, C.flax, C.black), v('Linen', C.linen, C.rust, C.smoked)],
     tops: [{ x: 0, z: 0.1, w: 3, d: 1, y: 0.78 }],
     build: (b, p) => {
+      b.use('cloth')
       for (const s of [-1, 1]) for (const z of [-0.7, 0.6]) b.box(0.05, 0.2, 0.05, s * 1.72, 0, z, p.c, { r: 0 })
       b.box(3.5, 0.05, 1.4, 0, 0.17, -0.05, p.c, { r: 0 })
       b.box(3.82, 0.3, 1.74, 0, 0.21, -0.06, p.a, { r: 0.05 })
@@ -101,6 +103,7 @@ const seating: ItemDef[] = [
     variants: [v('Tobacco', C.tobacco, C.tobacco, C.smoked), v('Olive', C.olive, C.olive, C.oak), v('Charcoal', C.graphite, C.graphite, C.oak), v('Linen', C.linen, C.linen, C.walnut)],
     tops: [{ x: 0, z: 0.1, w: 1, d: 1, y: 0.8 }],
     build: (b, p) => {
+      b.use('cloth')
       for (const s of [-1, 1]) {
         const x = s * 0.78
         b.box(0.065, 1.05, 0.065, x, 0, 0.6, p.c)
@@ -120,6 +123,7 @@ const seating: ItemDef[] = [
     variants: [v('Oak', C.oak, C.linen, C.oak), v('Black', C.black, C.tobacco, C.black), v('Walnut', C.walnut, C.bone, C.walnut), v('Oak and ink', C.oak, C.ink, C.oak)],
     tops: [{ x: 0, z: 0.1, w: 0.5, d: 0.5, y: 0.96 }],
     build: (b, p) => {
+      b.use('cloth')
       b.box(0.84, 0.06, 0.8, 0, 0.83, 0.02, p.c, { r: 0.025 })
       b.box(0.74, 0.07, 0.7, 0, 0.885, 0.03, p.b, { r: 0.03 })
       for (const s of [-1, 1]) {
@@ -135,16 +139,17 @@ const seating: ItemDef[] = [
     variants: [v('Ink', C.ink, '#2C3747', C.steel), v('Tobacco', C.tobacco, '#7D4F31', C.steel), v('Bone', C.bone, C.flax, C.steel), v('Black', C.black, '#22201E', C.steel)],
     tops: [{ x: 0, z: 0.05, w: 0.5, d: 0.5, y: 0.91 }],
     build: (b, p) => {
+      b.use('leather')
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 + 0.3
         const [x, z] = [Math.sin(a) * 0.42, Math.cos(a) * 0.42]
         b.bar([0, 0.19, 0], [x, 0.12, z], 0.024, p.c)
-        b.ball(0.05, x, 0.05, z, C.soot)
+        b.ball(0.05, x, 0.05, z, C.soot, { m: 'coat' })
       }
       b.cyl(0.03, 0.045, 0.66, 0, 0.15, 0, p.c)
-      b.box(0.84, 0.1, 0.8, 0, 0.8, 0.04, p.a, { r: 0.045 })
+      b.box(0.84, 0.1, 0.8, 0, 0.8, 0.04, p.a, { r: 0.045, m: 'leather' })
       const lean = 0.14
-      b.box(0.8, 0.9, 0.08, 0, 0.98, -0.4, p.a, { r: 0.036, rx: -lean })
+      b.box(0.8, 0.9, 0.08, 0, 0.98, -0.4, p.a, { r: 0.036, rx: -lean, m: 'leather' })
       for (const u of [-0.3, -0.15, 0, 0.15, 0.3]) {
         b.box(0.76, 0.012, 0.01, 0, 1.424 + u * Math.cos(lean), -0.4 - u * Math.sin(lean) + 0.041, p.b, { r: 0, rx: -lean })
       }
@@ -171,6 +176,7 @@ const seating: ItemDef[] = [
     variants: [v('Ochre', C.ochre, '#A67C39', C.oak), v('Tobacco', C.tobacco, '#7D4F31', C.oak), v('Lichen', C.lichen, C.olive, C.oak), v('Bone', C.bone, C.flax, C.oak)],
     tops: [{ x: 0, z: 0, w: 0.5, d: 0.5, y: 0.6 }],
     build: (b, p) => {
+      b.use('wool')
       b.lathe([[0, 0], [0.43, 0], [0.47, 0.05], [0.485, 0.3], [0.47, 0.53], [0.42, 0.59], [0, 0.61]], 0, 0, 0, p.a, { seg: 40, crease: 1.2 })
       b.ring(0.462, 0.012, 0, 0.55, 0, p.b, { rx: Math.PI / 2, seg: 40 })
       b.ring(0.462, 0.012, 0, 0.05, 0, p.b, { rx: Math.PI / 2, seg: 40 })
@@ -184,7 +190,8 @@ const beds: ItemDef[] = [
     variants: [v('Rust', C.rust, C.bone, C.walnut), v('Olive', C.olive, C.chalk, C.oak), v('Ink', C.ink, C.linen, C.smoked), v('Charcoal', C.graphite, C.chalk, C.black)],
     tops: [{ x: 0, z: 0.5, w: 2, d: 2, y: 0.96 }],
     build: (b, p) => {
-      b.box(2.3, 0.24, 3.2, 0, 0, 0, C.soot, { r: 0 })
+      b.use('linen')
+      b.box(2.3, 0.24, 3.2, 0, 0, 0, C.soot, { r: 0, m: 'matte' })
       b.box(2.92, 0.16, 3.84, 0, 0.24, 0.02, p.c)
       b.box(2.92, 1.5, 0.1, 0, 0.05, -1.92, p.c)
       b.box(2.66, 0.36, 3.6, 0, 0.4, 0.04, C.chalk, { r: 0.07 })
@@ -194,7 +201,7 @@ const beds: ItemDef[] = [
         b.box(1.2, 0.24, 0.62, s * 0.66, 0.84, -1.55, C.chalk, { r: 0.1, rx: -0.85 })
         b.box(1.14, 0.22, 0.58, s * 0.65, 0.82, -1.24, p.b, { r: 0.1, rx: -0.6 })
       }
-      b.box(2.84, 0.315, 0.86, 0, 0.61, 1.2, p.a, { r: 0.09 })
+      b.box(2.84, 0.315, 0.86, 0, 0.61, 1.2, p.a, { r: 0.09, m: 'wool' })
     },
   },
   {
@@ -202,6 +209,7 @@ const beds: ItemDef[] = [
     variants: [v('Slate', C.slate, C.chalk, C.oak), v('Ochre', C.ochre, C.bone, C.walnut), v('Oxblood', C.oxblood, C.bone, C.smoked), v('Forest', C.forest, C.linen, C.black)],
     tops: [{ x: 0, z: 0.5, w: 1.5, d: 2, y: 0.94 }],
     build: (b, p) => {
+      b.use('linen')
       for (const s of [-1, 1]) for (const z of [-1.88, 1.88]) b.box(0.08, z < 0 ? 1.4 : 0.62, 0.08, s * 0.9, 0, z, p.c)
       b.box(1.74, 0.42, 0.045, 0, 0.92, -1.88, p.c, { r: 0.012 })
       for (const s of [-1, 1]) b.box(0.05, 0.18, 3.7, s * 0.9, 0.28, 0, p.c, { r: 0.01 })
@@ -210,7 +218,7 @@ const beds: ItemDef[] = [
       b.box(1.8, 0.28, 2.5, 0, 0.57, 0.52, p.b, { r: 0.085 })
       b.box(1.81, 0.1, 0.44, 0, 0.82, -0.56, C.chalk, { r: 0.045 })
       b.box(1.3, 0.22, 0.6, 0, 0.78, -1.42, p.b, { r: 0.1, rx: -0.55 })
-      b.box(1.85, 0.295, 0.78, 0, 0.58, 1.22, p.a, { r: 0.085 })
+      b.box(1.85, 0.295, 0.78, 0, 0.58, 1.22, p.a, { r: 0.085, m: 'wool' })
     },
   },
 ]
@@ -247,7 +255,7 @@ const tables: ItemDef[] = [
   },
   {
     id: 'roundtable', name: 'Round table', cat: 'tables', kind: 'floor', size: [2, 2], height: 1.5,
-    variants: [v('Oak', C.oak, C.oak, C.oak), v('Marble', '#E4E1DA', '#E4E1DA', C.black), v('Walnut', C.walnut, C.walnut, C.walnut), v('Black', C.black, C.black, C.black)],
+    variants: [v('Oak', C.oak, C.oak, C.oak), v('Marble', MARBLE, MARBLE, C.black), v('Walnut', C.walnut, C.walnut, C.walnut), v('Black', C.black, C.black, C.black)],
     tops: [{ x: 0, z: 0, w: 1.5, d: 1.5, y: 1.5 }],
     build: (b, p) => {
       b.cyl(0.97, 0.94, 0.065, 0, 1.435, 0, p.a, { r: 0.018, seg: 56 })
@@ -256,7 +264,7 @@ const tables: ItemDef[] = [
   },
   {
     id: 'coffeetable', name: 'Coffee table', cat: 'tables', kind: 'floor', size: [2, 1], height: 0.66,
-    variants: [v('Travertine', '#D3C5AE', '#C4B59D', '#C9BAA3'), v('Walnut', C.walnut, C.walnut, C.walnut), v('Black', C.black, C.black, C.black)],
+    variants: [v('Travertine', TRAVERTINE, '#C4B59D', '#C9BAA3'), v('Walnut', C.walnut, C.walnut, C.walnut), v('Black', C.black, C.black, C.black)],
     tops: [{ x: 0, z: 0, w: 2, d: 1, y: 0.66 }],
     build: (b, p) => {
       b.box(1.94, 0.1, 0.96, 0, 0.56, 0, p.a, { r: 0.016 })
@@ -274,8 +282,8 @@ const tables: ItemDef[] = [
       b.box(0.86, 0.6, 0.03, 0, 0.415, -0.43, p.a, { r: 0 })
       b.box(0.8, 0.25, 0.76, 0, 0.74, 0.01, p.b, { r: 0.008 })
       b.box(0.2, 0.018, 0.03, 0, 0.94, 0.4, p.c, { r: 0 })
-      b.box(0.5, 0.05, 0.4, -0.08, 0.425, 0.04, C.bone, { r: 0.006, ry: 0.12 })
-      b.box(0.44, 0.045, 0.34, -0.06, 0.475, 0.04, C.rust, { r: 0.006, ry: -0.08 })
+      b.box(0.5, 0.05, 0.4, -0.08, 0.425, 0.04, C.bone, { r: 0.006, ry: 0.12, m: 'matte' })
+      b.box(0.44, 0.045, 0.34, -0.06, 0.475, 0.04, C.rust, { r: 0.006, ry: -0.08, m: 'matte' })
       legs(b, 0.76, 0.72, 0.38, -0.02, p.c, 0.026)
     },
   },
@@ -303,19 +311,19 @@ const storage: ItemDef[] = [
           const w = 0.055 + (k % 4) * 0.02
           const h = 0.46 + (k % 5) * 0.045
           if (x + w > x1) break
-          b.box(w, h, 0.42 + (k % 3) * 0.04, x + w / 2, y, -0.12, BOOKS[k % BOOKS.length], { r: 0 })
+          b.box(w, h, 0.42 + (k % 3) * 0.04, x + w / 2, y, -0.12, BOOKS[k % BOOKS.length], { r: 0, m: 'matte' })
           x += w + 0.006
         }
       }
       const flat = (level: number, x: number, colors: string[]) =>
-        colors.forEach((c, i) => b.box(0.5 - i * 0.05, 0.065, 0.4, x, levels[level] + 0.045 + i * 0.068, -0.08, c, { r: 0, ry: i % 2 ? 0.06 : -0.03 }))
+        colors.forEach((c, i) => b.box(0.5 - i * 0.05, 0.065, 0.4, x, levels[level] + 0.045 + i * 0.068, -0.08, c, { r: 0, ry: i % 2 ? 0.06 : -0.03, m: 'matte' }))
       row(0, -0.88, 0.1)
-      b.box(0.52, 0.4, 0.54, 0.52, levels[0] + 0.045, -0.06, C.flax, { r: 0.01 })
+      b.box(0.52, 0.4, 0.54, 0.52, levels[0] + 0.045, -0.06, C.flax, { r: 0.01, m: 'cloth' })
       flat(1, -0.52, [C.forest, C.bone, C.rust])
       row(1, 0.12, 0.88)
       row(2, -0.88, -0.02)
-      b.pot([[0.09, 0], [0.11, 0.015], [0.18, 0.15], [0.14, 0.29], [0.06, 0.37], [0.065, 0.46]], 0.5, levels[2] + 0.045, -0.06, C.clay)
-      b.lathe([[0, 0], [0.12, 0], [0.27, 0.13], [0.26, 0.14], [0, 0.05]], -0.48, levels[3] + 0.045, -0.06, C.soot, { crease: 0.9 })
+      b.pot([[0.09, 0], [0.11, 0.015], [0.18, 0.15], [0.14, 0.29], [0.06, 0.37], [0.065, 0.46]], 0.5, levels[2] + 0.045, -0.06, C.clay, { m: 'clay' })
+      b.lathe([[0, 0], [0.12, 0], [0.27, 0.13], [0.26, 0.14], [0, 0.05]], -0.48, levels[3] + 0.045, -0.06, C.soot, { crease: 0.9, m: 'glaze' })
       row(3, 0.05, 0.72)
     },
   },
@@ -353,7 +361,7 @@ const storage: ItemDef[] = [
     id: 'wardrobe', name: 'Wardrobe', cat: 'storage', kind: 'floor', size: [2, 1], height: 4,
     variants: [v('Chalk', C.chalk, C.chalk, C.brass), v('Oak', C.oak, C.oak, C.black), v('Lichen', C.lichen, C.lichen, C.brass), v('Smoked oak', C.smoked, C.smoked, C.brass)],
     build: (b, p) => {
-      b.box(1.8, 0.12, 0.74, 0, 0, -0.06, C.soot, { r: 0 })
+      b.box(1.8, 0.12, 0.74, 0, 0, -0.06, C.soot, { r: 0, m: 'matte' })
       b.box(1.94, 3.9, 0.86, 0, 0.1, -0.05, p.a, { r: 0.012 })
       reveal(b, 1.9, 3.82, 0, 0.14, 0.372)
       for (const s of [-1, 1]) {
@@ -397,6 +405,7 @@ const lights: ItemDef[] = [
     variants: [v('White paper', '#F1ECE1', C.bone, C.black), v('Natural', '#E3D3B8', C.flax, C.black), v('White and oak', '#F1ECE1', C.bone, C.oak)],
     emitters: [lamp([0, 1.05, 0], 10, 6, 1.6)],
     build: (b, p) => {
+      b.use('paper')
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2
         b.bar([Math.sin(a) * 0.12, 0.3, Math.cos(a) * 0.12], [Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3], 0.013, p.c)
@@ -413,9 +422,10 @@ const lights: ItemDef[] = [
   },
   {
     id: 'tablelamp', name: 'Table lamp', cat: 'lights', kind: 'small', size: [0.5, 0.5], height: 1, glow: 'lamp',
-    variants: [v('Olive glaze', C.bone, C.olive, C.brass), v('Terracotta', C.bone, C.rust, C.brass), v('Ink glaze', C.chalk, C.ink, C.brass), v('Travertine', C.chalk, '#D3C5AE', C.black)],
+    variants: [v('Olive glaze', C.bone, C.olive, C.brass), v('Terracotta', C.bone, C.rust, C.brass), v('Ink glaze', C.chalk, C.ink, C.brass), v('Travertine', C.chalk, TRAVERTINE, C.black)],
     emitters: [lamp([0, 0.76, 0], 8, 5.5, 1.3)],
     build: (b, p) => {
+      b.use('glaze')
       b.pot([[0.1, 0], [0.125, 0.02], [0.17, 0.14], [0.155, 0.28], [0.08, 0.38], [0.036, 0.43], [0.036, 0.47]], 0, 0, 0, p.b)
       b.cyl(0.016, 0.016, 0.2, 0, 0.44, 0, p.c)
       drum(b, 0.29, 0.38, 0.58, p.a)
@@ -441,7 +451,7 @@ const lights: ItemDef[] = [
     build: (b, p) => {
       b.cyl(0.14, 0.15, 0.03, 0, 0, 0, p.b, { r: 0.006 })
       b.cyl(0.03, 0.03, 0.42, 0, 0.02, 0, p.b)
-      b.lathe([[0, 0], [0.26, 0], [0.28, 0.02], [0.27, 0.1], [0.235, 0.17], [0.17, 0.235], [0.09, 0.27], [0, 0.28]], 0, 0.42, 0, p.a, { seg: 40, crease: 1.0, glow: '#FFC48A', power: 0.95 })
+      b.lathe([[0, 0], [0.26, 0], [0.28, 0.02], [0.27, 0.1], [0.235, 0.17], [0.17, 0.235], [0.09, 0.27], [0, 0.28]], 0, 0.42, 0, p.a, { seg: 40, crease: 1.0, m: 'glass', glow: '#FFC48A', power: 0.95 })
     },
   },
   {
@@ -459,7 +469,7 @@ const lights: ItemDef[] = [
       for (const x of [-1.94, 0, 1.94]) b.cyl(0.028, 0.028, 0.05, x, swag(x) - 0.025, 0.03, p.c, { rx: Math.PI / 2 })
       for (const { x, y, glow, seq } of bulbs(n)) {
         b.cyl(0.024, 0.024, 0.07, x, y + 0.045, 0.07, p.b)
-        b.ball(0.056, x, y, 0.07, p.a, { s: [1, 1.15, 1], seg: 2, glow, power: 1.7, seq })
+        b.ball(0.056, x, y, 0.07, p.a, { m: 'glass', s: [1, 1.15, 1], seg: 2, glow, power: 1.7, seq })
       }
     },
   },
@@ -471,7 +481,7 @@ const lights: ItemDef[] = [
       b.cyl(0.13, 0.13, 0.035, 0, -0.2175, 0.02, p.c, { rx: Math.PI / 2, r: 0.006 })
       b.rod([[0, -0.2, 0.03], [0, -0.2, 0.18], [0, -0.17, 0.26], [0, -0.08, 0.27]], 0.018, p.c, { seg: 16 })
       b.cyl(0.075, 0.06, 0.05, 0, -0.1, 0.27, p.c)
-      b.ball(0.2, 0, 0.1, 0.27, p.a, { glow: '#FFDDB2', power: 1.05 })
+      b.ball(0.2, 0, 0.1, 0.27, p.a, { m: 'glass', glow: '#FFDDB2', power: 1.05 })
     },
   },
 ]
@@ -481,7 +491,7 @@ const plants: ItemDef[] = [
     id: 'monstera', name: 'Rubber plant', cat: 'plants', kind: 'floor', size: [1, 1], height: 2.5,
     variants: [v('Terracotta', C.rust, C.leafDark, C.leaf), v('Chalk', C.chalk, C.leafDark, C.leaf), v('Black', C.black, C.leafDark, C.leaf)],
     build: (b, p) => {
-      b.lathe([[0, 0], [0.29, 0], [0.34, 0.6], [0.315, 0.6], [0.31, 0.55], [0, 0.55]], 0, 0, 0, p.a, { seg: 36 })
+      b.lathe([[0, 0], [0.29, 0], [0.34, 0.6], [0.315, 0.6], [0.31, 0.55], [0, 0.55]], 0, 0, 0, p.a, { seg: 36, m: 'clay' })
       b.cyl(0.3, 0.3, 0.03, 0, 0.53, 0, C.soil)
       const n = 15
       const stems: [number, number, number][] = [[0.1, 2.05, 0.06], [-0.13, 1.8, 0.1], [0.02, 1.6, -0.14]]
@@ -498,7 +508,8 @@ const plants: ItemDef[] = [
     id: 'figtree', name: 'Olive tree', cat: 'plants', kind: 'floor', size: [1, 1], height: 3.5,
     variants: [v('Stone pot', C.linen, C.leafPale, C.stone), v('Terracotta pot', C.clay, C.leaf, C.walnut), v('Black pot', C.black, C.leafPale, C.stone)],
     build: (b, p) => {
-      b.pot([[0.25, 0], [0.28, 0.02], [0.375, 0.24], [0.38, 0.42], [0.335, 0.58]], 0, 0, 0, p.a, { seg: 40 })
+      b.use('wood')
+      b.pot([[0.25, 0], [0.28, 0.02], [0.375, 0.24], [0.38, 0.42], [0.335, 0.58]], 0, 0, 0, p.a, { seg: 40, m: 'clay' })
       b.cyl(0.305, 0.305, 0.03, 0, 0.555, 0, C.soil)
       b.rod([[0, 0.5, 0], [0.05, 0.95, 0.03], [-0.03, 1.4, 0.02], [0.02, 1.85, 0]], 0.036, p.c)
       let s = 11
@@ -523,7 +534,7 @@ const plants: ItemDef[] = [
     id: 'succulent', name: 'Snake plant', cat: 'plants', kind: 'small', size: [0.5, 0.5], height: 0.85,
     variants: [v('Bone pot', C.bone, C.leafDark, C.leafPale), v('Terracotta pot', C.clay, C.leafDark, C.leaf), v('Black pot', C.black, C.leaf, C.leafPale)],
     build: (b, p) => {
-      b.cyl(0.18, 0.15, 0.24, 0, 0, 0, p.a, { r: 0.01 })
+      b.cyl(0.18, 0.15, 0.24, 0, 0, 0, p.a, { r: 0.01, m: 'glaze' })
       b.cyl(0.155, 0.155, 0.012, 0, 0.235, 0, C.soil)
       for (let i = 0; i < 9; i++) {
         const a = i * 2.4
@@ -536,7 +547,8 @@ const plants: ItemDef[] = [
     id: 'flowers', name: 'Vase with branches', cat: 'plants', kind: 'small', size: [0.5, 0.5], height: 1.25,
     variants: [v('Blossom', C.soot, '#E9DED0', C.walnut), v('Olive branch', C.bone, C.leafPale, C.walnut), v('Dried rust', C.clay, C.rust, C.smoked), v('Eucalyptus', C.stone, '#93A39A', C.stone)],
     build: (b, p) => {
-      b.pot([[0.08, 0], [0.1, 0.015], [0.15, 0.13], [0.125, 0.25], [0.06, 0.34], [0.043, 0.4], [0.06, 0.46]], 0, 0, 0, p.a)
+      b.use('wood')
+      b.pot([[0.08, 0], [0.1, 0.015], [0.15, 0.13], [0.125, 0.25], [0.06, 0.34], [0.043, 0.4], [0.06, 0.46]], 0, 0, 0, p.a, { m: 'glaze' })
       const tips: [number, number, number][] = [[0.26, 1.12, 0.06], [-0.2, 1.22, 0.1], [0.04, 1.02, -0.22], [-0.08, 0.92, 0.2]]
       tips.forEach(([x, y, z], i) => {
         const at = (t: number): [number, number, number] => [x * t * t, 0.4 + (y - 0.4) * t, z * t * t]
@@ -552,13 +564,14 @@ const plants: ItemDef[] = [
     id: 'hangingplant', name: 'Trailing plant', cat: 'plants', kind: 'wall', size: [1, 2], height: 2, depth: 0.9, hang: 3.8,
     variants: [v('Chalk pot', C.chalk, C.leaf, C.black), v('Terracotta pot', C.clay, C.leafDark, C.black), v('Black pot', C.black, C.leafPale, C.brass)],
     build: (b, p) => {
+      b.use('cloth')
       b.box(0.06, 0.3, 0.025, 0, 0.62, 0.015, p.c, { r: 0 })
       b.bar([0, 0.88, 0.02], [0, 0.88, 0.46], 0.014, p.c)
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2
         b.bar([0, 0.88, 0.45], [Math.sin(a) * 0.23, 0.26, 0.45 + Math.cos(a) * 0.23], 0.006, C.flax, { seg: 4 })
       }
-      b.lathe([[0, 0], [0.12, 0], [0.22, 0.12], [0.245, 0.29], [0.225, 0.29], [0, 0.25]], 0, -0.02, 0.45, p.a, { crease: 0.9 })
+      b.lathe([[0, 0], [0.12, 0], [0.22, 0.12], [0.245, 0.29], [0.225, 0.29], [0, 0.25]], 0, -0.02, 0.45, p.a, { crease: 0.9, m: 'clay' })
       for (let i = 0; i < 16; i++) {
         const a = i * 2.4
         b.blade(0.2, 0.13, Math.sin(a) * 0.08, 0.25 + (i % 3) * 0.02, 0.45 + Math.cos(a) * 0.08, a, 0.2 + (i % 4) * 0.28, i % 3 ? p.b : C.leafPale)
@@ -617,7 +630,7 @@ const wall: ItemDef[] = [
         b.box(2.67, 0.07, 0.12, 0, s * 1.005 - 0.035, 0.06, p.a, { r: 0.008 })
         b.box(0.04, 2.0, 0.06, s * 0.43, -1.0, 0.05, p.a, { r: 0 })
         const folds = 9
-        for (let i = 0; i < folds; i++) b.cyl(0.052, 0.056, 2.36, s * (1.14 + i * 0.086), -1.24, 0.2 + (i % 2) * 0.045, p.b, { seg: 12, r: 0.004 })
+        for (let i = 0; i < folds; i++) b.cyl(0.052, 0.056, 2.36, s * (1.14 + i * 0.086), -1.24, 0.2 + (i % 2) * 0.045, p.b, { seg: 12, r: 0.004, m: 'linen' })
       }
       b.bar([-1.96, 1.15, 0.22], [1.96, 1.15, 0.22], 0.018, p.c)
     },
@@ -626,6 +639,7 @@ const wall: ItemDef[] = [
     id: 'poster', name: 'Art print', cat: 'wall', kind: 'wall', size: [1, 1.5], height: 1.5, depth: 0.12, hang: 3.25,
     variants: [v('Arch', C.chalk, C.rust, C.oak), v('Field', C.chalk, C.olive, C.black), v('Line', C.chalk, C.soot, C.black), v('Blocks', C.bone, C.ochre, C.walnut)],
     build: (b, p, n) => {
+      b.use('matte')
       frame(b, 0.96, 1.42, 0, 0, p.c, p.a)
       if (n === 0) {
         patch(b, 0.7, 1.12, 0, 0, C.linen)
@@ -653,6 +667,7 @@ const wall: ItemDef[] = [
     id: 'frames', name: 'Framed set', cat: 'wall', kind: 'wall', size: [2, 1.5], height: 1.5, depth: 0.12, hang: 3.25,
     variants: [v('Oak', C.oak, C.rust, C.ink), v('Black', C.black, C.olive, C.clay), v('Walnut', C.walnut, C.ochre, C.forest)],
     build: (b, p) => {
+      b.use('matte')
       frame(b, 0.9, 1.26, -0.5, 0, p.a, C.chalk)
       frame(b, 0.8, 0.58, 0.44, 0.34, p.a, C.chalk)
       frame(b, 0.8, 0.58, 0.44, -0.34, p.a, C.chalk)
@@ -689,17 +704,17 @@ const wall: ItemDef[] = [
 
 /** Shared kitchen carcass: recessed plinth, dark reveal and a thin worktop. */
 const unit = (b: Builder, w: number, p: Variant) => {
-  b.box(w - 0.04, 0.17, 0.74, 0, 0, -0.08, C.soot, { r: 0 })
+  b.box(w - 0.04, 0.17, 0.74, 0, 0, -0.08, C.soot, { r: 0, m: 'matte' })
   b.box(w - 0.02, 1.58, 0.86, 0, 0.16, -0.05, p.a, { r: 0.006 })
   reveal(b, w - 0.06, 1.5, 0, 0.18, 0.372)
-  b.box(w, 0.055, 0.98, 0, 1.745, 0, p.b, { r: 0.008 })
+  b.box(w, 0.055, 0.98, 0, 1.745, 0, p.b, { r: 0.008, m: p.b !== C.black ? undefined : w > 1 ? 'stone' : 'glass' })
 }
 const front = (b: Builder, w: number, h: number, x: number, y: number, p: Variant, pull = 0.3) => {
   b.box(w, h, 0.035, x, y, 0.39, p.a, { r: 0.005 })
   if (pull) b.box(pull, 0.018, 0.04, x, y + h - 0.03, 0.415, p.c, { r: 0 })
 }
 
-const KITCHEN = [v('Olive', C.olive, '#E4E1DA', C.brass), v('Chalk', C.chalk, C.oak, C.black), v('Oak', C.oak, C.black, C.black), v('Ink', C.ink, '#E4E1DA', C.brass)]
+const KITCHEN = [v('Olive', C.olive, MARBLE, C.brass), v('Chalk', C.chalk, C.oak, C.black), v('Oak', C.oak, C.black, C.black), v('Ink', C.ink, MARBLE, C.brass)]
 
 const kitchen: ItemDef[] = [
   {
@@ -719,8 +734,8 @@ const kitchen: ItemDef[] = [
     build: (b, p) => {
       unit(b, 2, p)
       for (const s of [-1, 1]) front(b, 0.968, 1.484, s * 0.491, 0.18, p)
-      b.box(1.1, 0.006, 0.6, -0.3, 1.8, 0.05, '#8D8F8D', { r: 0 })
-      b.box(1.04, 0.006, 0.54, -0.3, 1.804, 0.05, '#5F6261', { r: 0 })
+      b.box(1.1, 0.006, 0.6, -0.3, 1.8, 0.05, '#A7A8A5', { r: 0, m: 'metal' })
+      b.box(1.04, 0.006, 0.54, -0.3, 1.804, 0.05, '#6E7170', { r: 0, m: 'metal' })
       b.rod([[-0.3, 1.8, -0.34], [-0.3, 2.3, -0.34], [-0.3, 2.46, -0.25], [-0.3, 2.46, -0.1], [-0.3, 2.34, -0.02]], 0.022, p.c, { seg: 24 })
       b.bar([-0.3, 1.87, -0.34], [-0.14, 1.9, -0.34], 0.012, p.c)
     },
@@ -732,11 +747,11 @@ const kitchen: ItemDef[] = [
     emitters: [{ at: [0, 0.8, 0.8], color: AMBER, power: 3, reach: 3, halo: 0.7 }],
     build: (b, p) => {
       unit(b, 1, p)
-      for (const [x, z, r] of [[-0.23, -0.2, 0.13], [0.23, -0.2, 0.1], [-0.23, 0.22, 0.1], [0.23, 0.22, 0.13]]) b.ring(r, 0.006, x, 1.802, z, '#8B8780', { rx: Math.PI / 2, seg: 28 })
+      for (const [x, z, r] of [[-0.23, -0.2, 0.13], [0.23, -0.2, 0.1], [-0.23, 0.22, 0.1], [0.23, 0.22, 0.13]]) b.ring(r, 0.006, x, 1.802, z, '#8B8780', { m: 'matte', rx: Math.PI / 2, seg: 28 })
       b.box(0.94, 0.24, 0.035, 0, 1.424, 0.39, p.a, { r: 0.005 })
       for (const x of [-0.32, -0.11, 0.11, 0.32]) b.cyl(0.042, 0.042, 0.05, x, 1.52, 0.425, p.c, { rx: Math.PI / 2 })
-      b.box(0.94, 0.86, 0.035, 0, 0.55, 0.39, C.soot, { r: 0.005 })
-      b.box(0.72, 0.5, 0.012, 0, 0.66, 0.408, '#24211F', { r: 0, glow: '#E8924A', power: 0.8 })
+      b.box(0.94, 0.86, 0.035, 0, 0.55, 0.39, C.soot, { r: 0.005, m: 'glass' })
+      b.box(0.72, 0.5, 0.012, 0, 0.66, 0.408, '#24211F', { r: 0, m: 'glass', glow: '#E8924A', power: 0.8 })
       b.box(0.78, 0.028, 0.03, 0, 1.3, 0.45, p.c, { r: 0 })
       for (const s of [-1, 1]) b.box(0.025, 0.028, 0.05, s * 0.36, 1.3, 0.42, p.c, { r: 0 })
       b.box(0.94, 0.35, 0.035, 0, 0.18, 0.39, p.a, { r: 0.005 })
@@ -747,7 +762,7 @@ const kitchen: ItemDef[] = [
     variants: [v('Steel', C.steel, C.steel, C.graphite), v('Olive', C.olive, C.olive, C.brass), v('Chalk', C.chalk, C.chalk, C.black), v('Black', C.black, C.black, C.steel)],
     tops: [{ x: 0, z: 0, w: 1, d: 1, y: 3.6 }],
     build: (b, p) => {
-      b.box(0.92, 0.12, 0.72, 0, 0, -0.08, C.soot, { r: 0 })
+      b.box(0.92, 0.12, 0.72, 0, 0, -0.08, C.soot, { r: 0, m: 'matte' })
       b.box(0.98, 3.5, 0.86, 0, 0.1, -0.05, p.a, { r: 0.008 })
       reveal(b, 0.94, 3.42, 0, 0.13, 0.372)
       b.box(0.95, 1.14, 0.045, 0, 0.13, 0.395, p.a, { r: 0.008 })
@@ -769,7 +784,7 @@ const kitchen: ItemDef[] = [
   },
 ]
 
-const OFF = '#1E1D1C'
+const OFF = SCREEN
 
 const small: ItemDef[] = [
   {
@@ -777,6 +792,7 @@ const small: ItemDef[] = [
     variants: [v('Black', C.soot, C.soot, C.soot), v('Oak frame', C.oak, C.oak, C.black), v('Chalk frame', C.chalk, C.chalk, C.chalk)],
     emitters: [{ at: [0, 0.72, 0.85], color: '#C9CBD6', power: 6, reach: 5, halo: 1.2 }],
     build: (b, p) => {
+      b.use('coat')
       for (const s of [-1, 1]) b.box(0.04, 0.09, 0.34, s * 0.6, 0, 0, p.c, { r: 0 })
       b.box(1.94, 1.13, 0.065, 0, 0.08, 0, p.a, { r: 0.008 })
       const z = 0.034
@@ -795,6 +811,7 @@ const small: ItemDef[] = [
     variants: [v('Black', C.soot, C.soot, C.steel), v('Steel', C.steel, C.steel, C.steel), v('Chalk', C.chalk, C.chalk, C.chalk)],
     emitters: [{ at: [0, 0.64, 0.6], color: '#C4CCDD', power: 4, reach: 4, halo: 0.9 }],
     build: (b, p) => {
+      b.use('coat')
       b.box(0.42, 0.02, 0.28, 0, 0, -0.06, p.c, { r: 0 })
       b.box(0.07, 0.4, 0.025, 0, 0.01, -0.12, p.c, { r: 0 })
       b.box(1.16, 0.7, 0.045, 0, 0.32, -0.03, p.a, { r: 0.008 })
@@ -809,6 +826,7 @@ const small: ItemDef[] = [
     variants: [v('Silver', '#BDBEBB', '#8C8D8B', C.soot), v('Graphite', C.graphite, C.soot, C.soot), v('Sand', C.linen, C.flax, C.soot)],
     emitters: [{ at: [0, 0.4, 0.3], color: '#E6DED2', power: 3, reach: 3.5, halo: 0.7 }],
     build: (b, p) => {
+      b.use('coat')
       b.box(0.82, 0.025, 0.54, 0, 0, 0.02, p.a, { r: 0 })
       b.box(0.7, 0.004, 0.24, 0, 0.025, -0.05, C.soot, { r: 0 })
       b.box(0.26, 0.004, 0.14, 0, 0.025, 0.18, p.b, { r: 0 })
@@ -826,8 +844,9 @@ const small: ItemDef[] = [
     id: 'mug', name: 'Cup', cat: 'small', kind: 'small', size: [0.5, 0.5], height: 0.22,
     variants: [v('Bone', C.bone, C.bone, '#3B2A20'), v('Ink', C.ink, C.ink, '#3B2A20'), v('Black', C.soot, C.soot, '#3B2A20'), v('Rust', C.rust, C.rust, '#3B2A20')],
     build: (b, p) => {
+      b.use('glaze')
       b.lathe([[0, 0], [0.085, 0], [0.12, 0.04], [0.125, 0.21], [0.11, 0.21], [0.108, 0.17], [0, 0.17]], 0, 0, 0, p.a, { crease: 0.9 })
-      b.cyl(0.109, 0.109, 0.01, 0, 0.165, 0, p.c)
+      b.cyl(0.109, 0.109, 0.01, 0, 0.165, 0, p.c, { m: 'glass' })
       b.ring(0.055, 0.012, 0.145, 0.115, 0, p.a, { seg: 18 })
     },
   },
@@ -835,6 +854,7 @@ const small: ItemDef[] = [
     id: 'books', name: 'Books', cat: 'small', kind: 'small', size: [0.5, 0.5], height: 0.24,
     variants: [v('Rust', C.bone, C.rust, C.ink), v('Forest', C.forest, C.chalk, C.ochre), v('Charcoal', C.soot, C.linen, C.oxblood)],
     build: (b, p) => {
+      b.use('matte')
       const book = (w: number, h: number, d: number, y: number, ry: number, c: string) => {
         b.box(w, 0.01, d, 0, y, 0, c, { r: 0, ry })
         b.box(w, 0.01, d, 0, y + h - 0.01, 0, c, { r: 0, ry })
@@ -850,6 +870,7 @@ const small: ItemDef[] = [
     id: 'kettle', name: 'Kettle', cat: 'small', kind: 'small', size: [0.5, 0.5], height: 0.5,
     variants: [v('Black', C.soot, C.walnut, C.brass), v('Steel', C.steel, C.black, C.black), v('Chalk', C.chalk, C.oak, C.brass)],
     build: (b, p) => {
+      b.use('coat')
       b.lathe([[0, 0], [0.18, 0], [0.19, 0.02], [0.145, 0.26], [0.13, 0.3], [0, 0.305]], 0, 0, 0, p.a)
       b.cyl(0.02, 0.02, 0.05, 0, 0.3, 0, p.b)
       b.rod([[0.15, 0.08, 0], [0.24, 0.1, 0], [0.25, 0.24, 0], [0.31, 0.33, 0], [0.35, 0.33, 0]], 0.013, p.a, { seg: 20 })
@@ -860,6 +881,7 @@ const small: ItemDef[] = [
     id: 'cat', name: 'Cat', cat: 'small', kind: 'small', size: [1, 0.5], height: 0.38,
     variants: [v('Tabby', '#A08362', '#7E6447', '#D6C4AA'), v('Grey', '#85878A', '#6B6D71', '#B9BABB'), v('White', '#E6E0D6', '#CFC6B8', '#EFEAE2'), v('Black', '#35322F', '#282624', '#45413D')],
     build: (b, p) => {
+      b.use('fur')
       b.ball(0.34, 0.05, 0.155, -0.03, p.a, { s: [1.14, 0.5, 0.74] })
       b.ball(0.2, 0.22, 0.17, -0.04, p.a, { s: [1.05, 0.88, 1.08] })
       b.ball(0.135, -0.3, 0.15, 0.1, p.a, { s: [1.08, 0.88, 0.95], seg: 3 })
@@ -876,6 +898,7 @@ const rugs: ItemDef[] = [
     id: 'rug', name: 'Flatweave rug', cat: 'rugs', kind: 'rug', size: [4, 3], height: 0.04,
     variants: [v('Rust', C.bone, C.rust, C.clay), v('Olive', C.bone, C.olive, C.lichen), v('Ink', C.linen, C.ink, C.slate), v('Charcoal', C.stone, C.soot, C.graphite)],
     build: (b, p) => {
+      b.use('cloth')
       b.box(3.7, 0.035, 2.8, 0, 0, 0, p.a, { r: 0.006 })
       const line = (w: number, d: number, x: number, z: number, c: string) => b.box(w, 0.006, d, x, 0.033, z, c, { r: 0 })
       for (const s of [-1, 1]) {
@@ -891,8 +914,9 @@ const rugs: ItemDef[] = [
     id: 'roundrug', name: 'Round rug', cat: 'rugs', kind: 'rug', size: [3, 3], height: 0.04,
     variants: [v('Jute', C.flax, C.oak, C.oak), v('Bone', C.bone, C.rust, C.rust), v('Lichen', C.lichen, C.forest, C.forest), v('Charcoal', C.graphite, C.linen, C.linen)],
     build: (b, p) => {
+      b.use('wool')
       const rings: [number, string][] = [[1.46, p.b], [1.42, p.a], [1.22, p.b], [1.19, p.a]]
-      rings.forEach(([r, c], i) => b.cyl(r, r, 0.03, 0, i * 0.005, 0, c, { seg: 72, r: 0.004 }))
+      rings.forEach(([r, c], i) => b.cyl(r, r, 0.03, 0, i * 0.005, 0, c, { seg: 72, r: 0.004, m: 'wool' }))
     },
   },
 ]

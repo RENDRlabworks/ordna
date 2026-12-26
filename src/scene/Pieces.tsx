@@ -1,3 +1,4 @@
+import { useThree } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Group, Mesh, Sprite } from 'three'
 import { DEFS, geometryFor } from '../model/catalog'
@@ -5,6 +6,7 @@ import type { Item } from '../model/types'
 import { useStore } from '../store'
 import { actors, displayItems, parts } from './director'
 import { blobTexture, furnitureMaterial, HALO, haloTexture, outlines, shadeMaterial } from './materials'
+import { kitFor } from './surfaces'
 
 /** All furniture, including pieces that are still shrinking away after being removed. */
 export function Pieces() {
@@ -22,7 +24,8 @@ export function Pieces() {
 const Piece = memo(function Piece({ id, def: defId, v, selected }: { id: string; def: string; v: number; selected: boolean }) {
   const def = DEFS[defId]
   const geometry = geometryFor(defId, v)
-  const material = useMemo(furnitureMaterial, [])
+  const gl = useThree((s) => s.gl)
+  const material = useMemo(() => furnitureMaterial(kitFor(gl)), [gl])
   const shade = useMemo(() => shadeMaterial(blobTexture), [])
   const glows = useMemo(() => [...(def.emitters ?? []).filter((e) => e.halo).map((e) => ({ ...e, seq: -1 })), ...(def.sparks?.(v) ?? [])], [def, v])
   const group = useRef<Group>(null!)

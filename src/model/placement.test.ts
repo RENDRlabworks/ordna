@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG, DEFS, geometryFor } from './catalog'
 import { boxOf, canPlace, faceRoom, indexItems, onFloor, onTop, onWall, resizeItems, rotated, settle, transformOf, withChildren } from './placement'
+import { STUFF } from './stuff'
 import { ROOM_TYPES, SIZES, starterRoom } from './starters'
 import type { Item, Quarter } from './types'
 
@@ -11,6 +12,18 @@ describe('catalog', () => {
     expect(CATALOG.length).toBeGreaterThanOrEqual(40)
     expect(new Set(CATALOG.map((d) => d.id)).size).toBe(CATALOG.length)
     for (const d of CATALOG) expect(d.variants.length, d.id).toBeGreaterThanOrEqual(3)
+  })
+
+  it('gives every corner a material and texture coordinates', () => {
+    const layers = new Set(Object.values(STUFF).map((m) => m.layer))
+    for (const d of CATALOG) {
+      d.variants.forEach((_, v) => {
+        const { uv, aSurf, position } = geometryFor(d.id, v).attributes
+        expect(uv.count, d.id).toBe(position.count)
+        expect(uv.array.every(Number.isFinite), d.id).toBe(true)
+        for (let i = 0; i < aSurf.count; i++) if (!layers.has(aSurf.array[i * 4])) throw new Error(`${d.id} has no material at ${i}`)
+      })
+    }
   })
 
   it('builds clean geometry that stays inside its footprint', () => {
